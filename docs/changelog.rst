@@ -1,8 +1,8 @@
 Changelog
 =========
 
-1.0.1 (in development)
-----------------------
+1.0.1 — 2026-12-06
+------------------
 
 * Link the README learning path directly to the relevant documentation pages.
 * Add a Non-trivial questions section with executed analytical, robustness,
@@ -18,8 +18,12 @@ Changelog
 * Compare all four neuroblastoma xenograft treatments with MultiScorer on an
   expression-neighborhood reference and support matched velocity graphs from
   species-verified loom inputs.
-* Add a four-age local MultiScorer workflow for embryonic retinal progenitors
-  using original Cell Ranger BAMs and the authors' updated annotations.
+* Add an executed :doc:`retinal MultiScorer tutorial
+  <tutorials/25_clark_fetal_retina_multiscorer>` using 62,926 cells across
+  E12, E14, E16 and E18. Compare three precursor populations on pooled,
+  within-age and within-library velocity graphs. The :doc:`data guide
+  <clark_retina_data>` identifies the fitted input for this analysis.
+* Add live package, monthly download, documentation and CI badges to the README.
 * Skip the optional scVelo plotting test when scVelo is absent.
 
 Scientific scoring definitions and existing supported calls are unchanged.

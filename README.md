@@ -1,5 +1,10 @@
 # scCS
 
+[![PyPI version](https://img.shields.io/pypi/v/scCS-py)](https://pypi.org/project/scCS-py/)
+[![Monthly PyPI downloads](https://static.pepy.tech/badge/sccs-py/month)](https://pepy.tech/projects/sccs-py)
+[![Read the Docs build](https://readthedocs.org/projects/sccs-py/badge/?version=latest)](https://sccs-py.readthedocs.io/en/latest/)
+[![Tests and package checks](https://github.com/mcrewcow/scCS/actions/workflows/python-package.yml/badge.svg?branch=main)](https://github.com/mcrewcow/scCS/actions/workflows/python-package.yml?query=branch%3Amain)
+
 **scCS** is a supervised framework for quantifying cell-fate commitment at a
 manually annotated furcation. You provide one root population, two or more
 candidate fate populations, an ordering coordinate, and an RNA-velocity
@@ -302,7 +307,7 @@ MultiScorer notebooks include a clearly labeled controlled demonstration mode an
 separate real-study path requiring genuine condition and biological-replicate
 metadata.
 
-Run the Practical cases from a repository checkout. The AML, LARRY, chromaffin and B-cell notebooks download their own inputs. For mouse retina, prepare the six original BAMs with the [retina input guide](https://sccs-py.readthedocs.io/en/latest/clark_retina_data.html), then run notebook 25. Downloaded counts and generated fits stay in the local checkout and are excluded from PyPI. See the [Practical cases input guide](https://sccs-py.readthedocs.io/en/latest/tutorials_practical.html#data-needed-to-run-the-cases).
+Run the Practical cases from a repository checkout. The AML, LARRY, chromaffin and B-cell notebooks download their own inputs. The [embryonic retina MultiScorer tutorial](https://sccs-py.readthedocs.io/en/latest/tutorials/25_clark_fetal_retina_multiscorer.html) compares how neurogenic progenitors reach RGC, photoreceptor and amacrine/horizontal precursors from E12 to E18. To rerun the figures, download the fitted Clark H5AD from the [v1.0.1 release assets](https://github.com/mcrewcow/scCS/releases/tag/v1.0.1) and follow the [retina input guide](https://sccs-py.readthedocs.io/en/latest/clark_retina_data.html). The datasets are separate downloads from the Python package. See the [Practical cases input guide](https://sccs-py.readthedocs.io/en/latest/tutorials_practical.html#data-needed-to-run-the-cases).
 
 The repository also contains a method-selection tutorial explaining rejected
 alternatives, a guide to complex/loop-like/retrograde branches, and the package-API

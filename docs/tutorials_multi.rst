@@ -11,5 +11,6 @@ examples rather than biological treatment evidence.
    tutorials/05_pancreas_multi_scorer
    tutorials/06_schwann_multi_scorer
 
-For RNA velocity and age-specific rose plots in the developing mouse retina,
-see :doc:`tutorials/25_clark_fetal_retina_multiscorer`.
+For a real four-age study, see the :doc:`embryonic retina MultiScorer tutorial
+<tutorials/25_clark_fetal_retina_multiscorer>`. Explore velocity streams, branch roses,
+commitment profiles and precursor-marker expression in neurogenic progenitors.
