@@ -36,9 +36,9 @@ Open the notebooks from a source checkout with the :doc:`tutorial environment
        `GSE230862 <https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE230862>`_
      - Run the cells in order to build the inputs for the endpoint sensitivity check.
    * - 25 · Embryonic mouse retina
-     - Six original Cell Ranger BAMs and matched author annotations from
+     - Fitted GRCm39 AnnData from six Clark libraries in
        `GSE118614 <https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE118614>`_
-     - Follow :doc:`clark_retina_data`, then run 25 locally.
+     - Download the checkpoint using :doc:`clark_retina_data`, then run 25.
 
 Blood progenitors during treatment and differentiation
 ------------------------------------------------------
@@ -80,11 +80,11 @@ destinations. Where along maturation does the condition difference arise?
 Changing developmental competence in the embryonic retina
 -----------------------------------------------------------
 
-RGC production begins early in mouse retinogenesis. As amacrine and cone
-populations emerge, do cells in the same neurogenic progenitor compartment
-change their access to these destinations? Compare E12, E14, E16 and E18 on a
-common splicing-derived reference and examine what each age can resolve on its
-own. The tutorial is ready for local execution from the six looms.
+At E14, neurogenic progenitors show their strongest conditional affinity for
+RGC precursors (0.547). By E18, RGC and photoreceptor affinities are similar
+(0.362 and 0.379). Follow all three precursor populations on the velocity graph,
+inspect the individual libraries, and see how the age differences change when
+cells can only connect within their own library.
 
 .. toctree::
    :maxdepth: 1

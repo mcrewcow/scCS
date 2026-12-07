@@ -107,5 +107,5 @@ for the non-trivial questions, assumptions and interpretation guides. The LARRY
 count deposit is approximately 1.53 GB and is downloaded once. Its genuine
 spliced/unspliced layers are exported to a verified analysis-subset loom locally;
 neither the count deposit nor generated data files are bundled into scCS.
-A velocyto CLI and correctly aligned inputs are needed separately to generate
-the retinal loom files from the six submitted BAMs. See :doc:`clark_retina_data`.
+Tutorial 25 starts from a fitted retinal velocity checkpoint. See
+:doc:`clark_retina_data` for the input and instructions.

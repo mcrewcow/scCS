@@ -1,4 +1,6 @@
-# Clark et al. embryonic mouse retina
+# Clark et al. embryonic mouse retina with the original mm10 annotations
+
+For the GRCm39 precursor analysis in tutorial 25, use the [fitted checkpoint and data guide](https://sccs-py.readthedocs.io/en/latest/clark_retina_data.html). This directory reproduces the separate workflow using the published cell labels.
 
 Six original 10x v2 libraries from GSE118614 span E12, E14, E16 and E18. The authors aligned these files with Cell Ranger 1.2.1 against mm10 v1.2.0. The frozen run manifest records each original ENA BAM URL, byte count and MD5. The .bam.1 suffix belongs to the deposited filename. Each URL is a complete coordinate-sorted BAM. The index is optional for this sequential velocyto analysis.
 
@@ -31,7 +33,7 @@ The whitelist is built from the authors' annotated cells for each individual lib
 
 ## Local analysis
 
-In the standalone kit, keep the notebook alongside the TSVs and script. In the source checkout open `tutorials/25_clark_fetal_retina_multiscorer.ipynb`. From the shell with `RETINA_WORK` exported, launch Jupyter using your scCS tutorial environment (scCS, scVelo 0.3.4, Scanpy, AnnData, loompy, Matplotlib and Jupyter). If starting from a fresh environment, install the checkout using `python -m pip install -c constraints-tutorials.txt -e '.[tutorials]' loompy` from its root. E16 alone tests loom production. Run the four-age notebook after all six looms exist. The notebook writes quantitative tables, a fitted velocity graph and editable PDF figures to `$RETINA_WORK/results/`. It analyzes the shared developmental reference and repeats scoring with transitions restricted by age.
+In the standalone kit, keep the notebook alongside the TSVs and script. In the source checkout open `tutorials/resources/clark_retina/author_annotation_workflow.ipynb`. From the shell with `RETINA_WORK` exported, launch Jupyter using your scCS tutorial environment (scCS, scVelo 0.3.4, Scanpy, AnnData, loompy, Matplotlib and Jupyter). If starting from a fresh environment, install the checkout using `python -m pip install -c constraints-tutorials.txt -e '.[tutorials]' loompy` from its root. E16 alone tests loom production. Run the four-age notebook after all six looms exist. The notebook writes quantitative tables, a fitted velocity graph and editable PDF figures to `$RETINA_WORK/results/`. It analyzes the shared developmental reference and repeats scoring with transitions restricted by age.
 
 ## Provenance
 

@@ -15,6 +15,7 @@ MultiScorer and downstream analysis notebooks:
 
 * Pancreas: 01, 03, 05, then 10.
 * Schwann: 02, 04, 06, then 11.
+* Embryonic retina: :doc:`tutorials/25_clark_fetal_retina_multiscorer` compares three precursor populations across four ages.
 * Method interpretation: 07 and 08; sensitivity to model choices: 09.
 * Synthetic scalability: 12, using the standard profile first.
 

@@ -1,6 +1,9 @@
 scCS documentation
 ==================
 
+.. meta::
+   :description: scCS quantifies cell-fate commitment on RNA-velocity graphs. Learn to score annotated trajectories and compare conditions with SingleScorer, PairScorer and MultiScorer.
+
 **scCS** quantifies supervised cell-fate commitment at a manually annotated
 furcation. It combines an RNA-velocity transition graph, a continuous ordering,
 and user-supplied root and fate annotations while keeping scientific dynamics

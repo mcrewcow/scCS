@@ -1,71 +1,80 @@
-Preparing the embryonic mouse retina
-====================================
+Embryonic retina data for MultiScorer
+=====================================
 
-Clark and colleagues profiled mouse retinal neurogenesis from embryonic to
-postnatal life. Tutorial 25 follows the authors' neurogenic cells in six
-unperturbed embryonic libraries. The annotation contains 5,567 neurogenic
-cells before velocyto filtering. At E12 only 25 cells fall in this compartment,
-and the selected sample contains eight RGCs, one amacrine cell and no cones.
-Any modeled access to cones at E12 therefore depends on the shared reference.
+:doc:`Tutorial 25 <tutorials/25_clark_fetal_retina_multiscorer>` uses 62,926
+cells from six embryonic retina libraries in
+`Clark et al., Neuron (PMID 31128945) <https://pubmed.ncbi.nlm.nih.gov/31128945/>`_.
+The GRCm39 checkpoint contains the precursor annotations used for this analysis,
+spliced and unspliced RNA, integrated coordinates, the velocity fit and
+the transition graph. Starting from this file reproduces the scoring and
+figure workflow without downloading the original BAMs.
 
-.. list-table:: Source libraries and annotated cells
-   :header-rows: 1
+Download and run
+----------------
 
-   * - GEO sample
-     - Library
-     - SRA run
-     - Annotated cells
-   * - GSM3334485
-     - E12
-     - SRR7699771
-     - 1,503
-   * - GSM3334486
-     - E14_rep1
-     - SRR7699772
-     - 14,309
-   * - GSM3334487
-     - E14_rep2
-     - SRR7699773
-     - 9,897
-   * - GSM3334488
-     - E16
-     - SRR7699774
-     - 4,763
-   * - GSM3334489
-     - E18_rep2
-     - SRR7699775
-     - 10,181
-   * - GSM3334490
-     - E18_rep3
-     - SRR7699776
-     - 10,397
-
-The :download:`sample manifest <../tutorials/resources/clark_retina/samples.tsv>`
-links directly to each submitted coordinate-sorted BAM and its checksum.
-All six contain corrected cell barcodes and UMIs. Use the GTF from the 10x
-mm10 v1.2.0 reference used for alignment. Labels come from the
-`authors' updated annotation <https://github.com/gofflab/developing_mouse_retina_scRNASeq#cellular-phenotype-data>`_.
-GEO's E12 is named ``E12_rep1`` in the annotation table. The checkout
-includes a compact six-library subset with these names reconciled.
-
-From the checkout, activate your velocyto environment. Use the reference command below,
-or set ``RETINA_GTF`` to an existing copy of that uncompressed GTF. The following commands create sample-specific whitelist
-files, download the original BAMs and produce one loom per library. To test the
-smallest library first, append ``E16`` to the download and velocity commands.
+Open the `scCS v1.0.1 release assets
+<https://github.com/mcrewcow/scCS/releases/tag/v1.0.1>`_ and download
+``Clark_retina_velocity_fitted.h5ad`` and its ``.sha256`` file into
+``~/scCS-data/clark-retina/``. If the H5AD is distributed in numbered
+parts, download all of them to that directory and join them before verification.
+On Linux or WSL:
 
 .. code-block:: bash
 
-   cd tutorials/resources/clark_retina
-   export RETINA_WORK="$HOME/projects/clark-retina"
-   bash retina.sh reference
-   bash retina.sh barcodes
-   bash retina.sh download
-   bash retina.sh velocity
+   cd "$HOME/scCS-data/clark-retina"
+   file=Clark_retina_velocity_fitted.h5ad
+   if [ -f "$file.part-000" ]; then
+       cat "$file".part-[0-9][0-9][0-9] > "$file.tmp" && mv "$file.tmp" "$file"
+   fi
+   sha256sum -c "$file.sha256"
 
-See the :download:`step-by-step guide <../tutorials/resources/clark_retina/README.md>`
-for the reference download, local filenames and environment setup. Open
-:doc:`tutorials/25_clark_fetal_retina_multiscorer` in the scCS tutorial kernel
-with the same ``RETINA_WORK``. The notebook audits the barcode joins, fits RNA
-velocity, exports age-specific scores and rose plots, and reports absolute
-changes alongside reach and coverage. E12 and E16 each have one library, so
-the study supports descriptive age contrasts.
+Open notebook 25 in the :doc:`tutorial environment <installation>` and select
+**Run All**. To use a different directory, set ``SCCS_CLARK_DIR`` before
+launching Jupyter. The notebook writes the scored object, figures and tables
+there. To refit the kinetics from a locally prepared object, place
+``Clark_retina_annotated_velocity_ready.h5ad`` in the same directory and
+set ``RESUME_FIT = False``.
+
+Library design
+--------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Library
+     - GEO sample
+     - Cells in the fitted analysis
+   * - E12
+     - GSM3334485
+     - 1,295
+   * - E14_rep1
+     - GSM3334486
+     - 17,780
+   * - E14_rep2
+     - GSM3334487
+     - 11,438
+   * - E16
+     - GSM3334488
+     - 5,277
+   * - E18_rep2
+     - GSM3334489
+     - 13,045
+   * - E18_rep3
+     - GSM3334490
+     - 14,091
+
+The root is **Neurogenic RPC**. The three destinations are **RGC precursor**,
+**Photoreceptor precursor** and **Amacrine/horizontal precursor**.
+E14 and E18 each have two libraries. E12 and E16 each have one.
+
+Original sequencing inputs
+--------------------------
+
+`GSE118614 <https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE118614>`_
+and the :download:`six-library manifest <../tutorials/resources/clark_retina/samples.tsv>`
+identify the original sequencing runs. For an alternative analysis using the
+published mm10 alignments and the authors' cell labels, see the
+`original-annotation workflow
+<https://github.com/mcrewcow/scCS/tree/v1.0.1/tutorials/resources/clark_retina>`_.
+That workflow uses different endpoints. Use the release checkpoint for the
+precursor-level figures shown here.

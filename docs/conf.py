@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -38,7 +39,8 @@ except ImportError:
 else:
     html_theme = "furo"
     html_theme_options = {"sidebar_hide_name": True}
-html_title = f"scCS {release} documentation"
+html_title = "scCS documentation"
+html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "")
 html_logo = "_static/logo.png"
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
