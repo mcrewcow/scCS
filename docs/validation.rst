@@ -1,17 +1,26 @@
 Validation evidence
 ===================
 
-Package-backed validation used dynamical pancreas velocity and
-independent deterministic and dynamical velocity fits on the RegVelo Schwann
-dataset.
+The :doc:`sensitivity analysis <tutorials/09_package_decision_reproduction>`
+tests dynamical RNA velocity in pancreas and two velocity models in the
+Schwann dataset. Each fit is assessed on its own graph. The deterministic
+and dynamical Schwann fits use the same cells and neighbors, so their scores
+can also be compared cell by cell.
 
-Benchmark evidence
------------------------------
+Horizon, anchors and velocity model
+-----------------------------------
 
-Across pancreas and both Schwann velocity models, root CFA was stable between
-effective horizons 64 and 128 and between anchor quantiles 0.85 and 0.95. The
-deterministic and dynamical Schwann models showed low mean CFA divergence and
-strong SOF correlation.
+Root Conditional Fate Affinity (CFA) was stable between effective horizons
+64 and 128 and between anchor quantiles 0.85 and 0.95 across the three fits.
+The deterministic and dynamical Schwann fits gave a mean CFA divergence of
+0.015043 and a Signed Ordering Flux Spearman correlation of 0.951161.
+The Future-Fate Specificity correlation of 0.742901 is descriptive.
+
+On four complete validation graphs, independent fixed-point calculations
+agreed with the scCS fate probabilities to within ``6e-11``. Signed Ordering
+Flux agreed with an independent calculation using average ranks for ties.
+These checks assess the numerical solution given a graph. Velocity estimation
+requires separate biological checks.
 
 Biological stress tests
 -----------------------
@@ -30,52 +39,30 @@ reported independently.
 Condition-scorer validation
 ---------------------------
 
-Controlled pseudo-condition experiments were used only as software tests. The
-final Schwann PairScorer recovered a positive ChC CFA shift with adjusted
-``p=0.00794``. The Schwann MultiScorer recovered a ChC omnibus adjusted
-``p=0.0162`` and a planned control-to-high contrast ``p=0.0041``. These values
-validate effect recovery; they are not biological treatment results.
+In the simulated Schwann study, increasing transition weights toward chromaffin
+cells (ChC) induced a positive shift in ChC affinity.
 
-Scalability evidence
---------------------
+* The :doc:`two-group comparison <tutorials/04_schwann_pair_scorer>` gave
+  an adjusted p-value of 0.00794 for the prespecified ChC outcome and 0.02381
+  when testing all three fates together.
+* The :doc:`three-group comparison <tutorials/06_schwann_multi_scorer>` gave
+  an adjusted p-value of 0.0162 for the ChC omnibus test and 0.0041 for the
+  planned control-to-high contrast.
 
-The no-chunk benchmark measured the complete cellwise DFFP metric transform at
-200 million cells and the complete degree-4 sparse graph solve at 100 million
-cells on the available host. The 200-million-cell full graph solve was marked
-``SKIPPED_INSUFFICIENT_MEMORY`` rather than replaced by chunking. The separate
-high-memory runner is required for a direct 200-million-cell full-solve claim.
+These values measure recovery of a simulated effect. Treatment inference
+requires :doc:`independent biological replicates <condition_inference>`.
 
-Software and tutorial checks
-----------------------------
+Computational scope
+-------------------
 
-The release source passes 216 automated tests on Python 3.12. Repository-wide
-linting includes notebook sources, and documentation builds treat warnings as
-errors. The wheel and source distribution are built separately from the full
-repository; they omit notebook media.
+The :doc:`standard benchmark <tutorials/12_scalability_no_chunking>` requests
+up to one million cells and labels its 200-million-cell rows
+``NOT_REQUESTED``. A separate high-memory benchmark measured the cellwise
+metric transform at 200 million cells and the degree-4 sparse solve at
+100 million. The 200-million-cell graph solve was skipped for insufficient
+memory. See :doc:`scalability` for workload definitions and allocation limits.
 
-All twelve distributed notebooks contain recorded executed outputs, with 132
-embedded figures. Their environment output identifies the package and dependency
-versions used for those executions. Release preparation updated notebook setup
-and formatting while retaining the scientific calculations and recorded figures.
-The tutorial files and documentation copies are synchronized.
-
-Independent fixed-point calculations on four complete audited graphs agreed
-with scCS fate probabilities within ``6e-11``. Signed ordering flux matched a
-separate calculation using average ranks for ties. These checks validate scoring
-on the supplied graphs, separately from velocity preprocessing.
-
-Fresh sensitivity checks gave mean deterministic/dynamical Schwann CFA
-divergence ``0.015043`` and SOF Spearman correlation ``0.951161``. Horizon and
-anchor-quantile stability criteria passed. FFS correlation ``0.742901`` is
-descriptive rather than an acceptance criterion.
-
-The successful fresh Schwann preprocessing used a lossless H5AD checkpoint
-between kinetic fitting and velocity calculation. This does not establish that
-a single cold-cache notebook process fits within a small memory budget.
-Standard scalability tutorial executions stop at one million cells; their 200M
-rows report ``NOT_REQUESTED``. Synthetic numerical benchmarks exclude velocity
-fitting, AnnData copies, identifier storage and full score export, and therefore
-do not establish a 200M-cell end-to-end biological workflow.
-
-See :doc:`limitations` for interpretation and computational scope, and
-:doc:`condition_inference` for replicate eligibility rules.
+The :doc:`executed notebooks <tutorials>` are available in the repository
+and documentation. The installed package omits notebook media.
+For the current test, documentation and distribution checks, see the
+`scCS CI runs <https://github.com/mcrewcow/scCS/actions/workflows/python-package.yml>`_.

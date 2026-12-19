@@ -1,4 +1,4 @@
-"""Candidate gene analyses for scCS v0.8.
+"""Candidate gene analyses for scCS.
 
 The functions in this module identify *associations* with supervised commitment
 outputs.  They do not infer causal lineage drivers.  Two analysis units are
@@ -821,8 +821,7 @@ def get_fate_markers(
     return output
 
 
-# The pre-v0.8 name remains a concise alias; the documentation uses
-# ``get_fate_markers`` to avoid causal language.
+# Keep the existing alias for callers using the older name.
 get_deg_drivers = get_fate_markers
 
 

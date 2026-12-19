@@ -1,4 +1,4 @@
-"""Replicate-aware statistical utilities for scCS v0.8.
+"""Replicate-aware statistical utilities for scCS.
 
 The formal unit of inference is the biological replicate.  Cell-level values
 may be resampled within replicate during a hierarchical bootstrap, but cells

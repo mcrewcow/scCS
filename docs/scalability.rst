@@ -26,10 +26,11 @@ state-by-outcome probability matrix. Memory scales approximately with
 
 ``number of retained edges + n_cells × n_outcomes``.
 
-The notebook also benchmarks this complete sparse solve without partitioning.
-The exact target list includes 200 million cells, but a run is recorded as
-``SKIPPED_INSUFFICIENT_MEMORY`` rather than silently chunked when the host cannot
-hold the full graph and solver state.
+The notebook benchmarks the complete sparse solve without partitioning.
+In the standard and extended profiles the status ``SKIPPED_INSUFFICIENT_MEMORY``
+means that the full graph and solver state exceed the memory budget. The
+optional exact profile raises an error if the 200-million-cell solve cannot
+run.
 
 Interpretation
 --------------

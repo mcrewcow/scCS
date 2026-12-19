@@ -1,16 +1,15 @@
-"""Single-condition supervised commitment scoring for scCS v0.8.
+"""Single-condition supervised commitment scoring for scCS.
 
-The public workflow intentionally keeps the established method names::
+To score future fates on an annotated transition graph::
 
     scorer = scCS.SingleScorer(...)
     scorer.build_embedding(...)
-    scorer.fit()
+    scorer.fit(scoring_mode="future_fate")
     result = scorer.score()
 
-The internals support two explicit scientific questions: instantaneous
-transition pushforward in the supervised geometry, and discounted future-fate
-hitting probabilities on the original RNA-velocity graph. The star remains a
-standardized supervised display in both modes.
+Use instantaneous mode for one-step motion in the supervised geometry.
+Use future-fate mode for discounted hitting probabilities on the original
+RNA-velocity graph. Both modes share the same star display.
 """
 
 from __future__ import annotations
@@ -57,7 +56,7 @@ class SingleScorer:
         AnnData containing the root and terminal populations.
     root
         One annotation label, or a group of labels representing one root
-        population.  Retained for the familiar pre-v0.8 constructor.
+        population.
     branches
         Ordered terminal labels, or a mapping from terminal name to one or
         more annotation labels.
@@ -1082,6 +1081,11 @@ class SingleScorer:
 
         Parameters
         ----------
+        transition_matrix
+            Optional dense or sparse cell-to-cell transition matrix from a
+            velocity workflow such as scVelo, UniTVelo or RegVelo. Align both
+            axes to the full AnnData observation order, with source cells in
+            rows. Convert cell-by-gene velocities to transitions upstream.
         scoring_mode
             ``"instantaneous"`` retains the transition-pushforward and
             cosine-softmax model. ``"future_fate"`` uses discounted hitting
@@ -1323,7 +1327,7 @@ class SingleScorer:
         adata=None,
         result: Optional[FurcationScoreResult] = None,
     ) -> None:
-        """Write the fitted v0.8 result to an AnnData object."""
+        """Write the fitted result to an AnnData object."""
         self._check_fitted()
         target = self.adata if adata is None else adata
         output = self._result if result is None else result
@@ -2131,26 +2135,9 @@ class SingleScorer:
             )
 
         if label_arms:
-            ax.text(
-                -1.08 * arm_scale,
-                0.075 * arm_scale,
-                str(self.root),
-                ha="right",
-                va="bottom",
-                fontsize=10,
-                clip_on=False,
-            )
-            for name in output.fate_names:
-                endpoint = 1.06 * arm_scale * arm_directions[name]
-                ax.text(
-                    endpoint[0],
-                    endpoint[1],
-                    str(name),
-                    ha="left" if endpoint[0] >= 0 else "right",
-                    va="center",
-                    fontsize=10,
-                    clip_on=False,
-                )
+            from ._star_labels import _StarLabels
+
+            ax.add_artist(_StarLabels(ax, self.root, arm_directions, arm_scale))
 
         margin = 0.28 * arm_scale
         ax.set_xlim(-arm_scale - margin, arm_scale + margin)
@@ -2655,25 +2642,9 @@ class SingleScorer:
                 linewidth=1.0,
                 zorder=0,
             )
-            label_position = 1.06 * endpoint
-            ax.text(
-                label_position[0],
-                label_position[1],
-                str(name),
-                ha="left" if label_position[0] >= 0 else "right",
-                va="center",
-                fontsize=10,
-                clip_on=False,
-            )
-        ax.text(
-            -1.08 * arm_scale,
-            0.075 * arm_scale,
-            str(self.root),
-            ha="right",
-            va="bottom",
-            fontsize=10,
-            clip_on=False,
-        )
+        from ._star_labels import _StarLabels
+
+        ax.add_artist(_StarLabels(ax, self.root, arm_directions, arm_scale))
         margin = 0.28 * arm_scale
         ax.set_xlim(-arm_scale - margin, arm_scale + margin)
         ax.set_ylim(-arm_scale - margin, arm_scale + margin)
@@ -3429,7 +3400,7 @@ class SingleScorer:
         figsize_per_panel: tuple[float, float] = (6.2, 5.3),
         **plot_star_kwargs,
     ):
-        """Plot a grid of star views using the current v0.8 outputs."""
+        """Plot a grid of star views for the selected score result."""
         self._check_fitted()
         output = self._result if result is None else result
         assert output is not None
@@ -4142,10 +4113,9 @@ class SingleScorer:
         mask: Optional[np.ndarray] = None,
         ax=None,
     ):
-        """Plot the v0.8 pairwise log commitment-ratio matrix.
+        """Plot the pairwise log commitment-ratio matrix.
 
-        The familiar method name is retained, but the plotted quantity is not
-        the pre-v0.8 angular-sector nCS.  Entry ``[i, j]`` is
+        Entry ``[i, j]`` is
         ``log(mean_commitment_i / mean_commitment_j)`` for the selected
         population.
         """
@@ -4166,7 +4136,7 @@ class SingleScorer:
         metric: str = "commitment_composition",
         ax=None,
     ):
-        """Compatibility wrapper for a v0.8 population commitment bar chart."""
+        """Plot a bar chart of population commitment."""
         if metric == "pairwise_log_commitment_ratio":
             raise ValueError(
                 "Use plot_pairwise_cs() for pairwise log commitment ratios."
@@ -4557,7 +4527,7 @@ class SingleScorer:
         ncols: int = 3,
         figsize_per_panel: tuple[float, float] = (4.4, 3.5),
     ):
-        """Plot binned mean expression along a v0.8 commitment axis."""
+        """Plot binned mean expression along a commitment axis."""
         self._check_fitted()
         output = self._result if result is None else result
         assert output is not None
@@ -4690,7 +4660,7 @@ class SingleScorer:
     # ------------------------------------------------------------------
 
     def get_commitment_associated_genes(self, **kwargs):
-        """Associate genes with fitted v0.8 commitment outcomes.
+        """Associate genes with fitted commitment outcomes.
 
         This is a convenience wrapper around
         :func:`scCS.get_commitment_associated_genes`.  Cell-level inference is

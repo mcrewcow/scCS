@@ -1,4 +1,4 @@
-"""Permutation-equivariant star geometry for scCS v0.8.
+"""Permutation-equivariant star geometry for scCS.
 
 The scientific star contains one incoming root axis and ``k`` symmetric
 outgoing terminal directions.  Terminal directions form a regular simplex in

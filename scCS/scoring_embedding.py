@@ -1,4 +1,4 @@
-"""Deterministic scientific scoring embedding for scCS v0.8."""
+"""Deterministic scientific scoring embedding for scCS."""
 
 from __future__ import annotations
 

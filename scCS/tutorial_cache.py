@@ -56,7 +56,7 @@ def cache_signature(dataset, model="dynamical", max_iter=20):
 def load_tutorial_cache(
     dataset, model="dynamical", *, cache_dir="data/scCS_cache", max_iter=20
 ):
-    """Return matching preprocessing, or None to execute the visible fitting code.
+    """Return a matching local velocity fit, or None to run the preparation recipe.
 
     Set SCCS_RECOMPUTE_VELOCITY=1 to bypass reuse deliberately. A cache is only
     for the unmodified public data, before any pseudo-condition perturbations.

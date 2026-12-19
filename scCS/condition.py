@@ -1,4 +1,4 @@
-"""Shared replicate-aware condition engine for scCS v0.8."""
+"""Shared replicate-aware condition engine for scCS."""
 
 from __future__ import annotations
 
@@ -92,8 +92,11 @@ def _block_transition_matrix(matrix, groups: np.ndarray):
         sparse = None
 
     if sparse is not None and sparse.issparse(matrix):
-        coo = matrix.tocoo(copy=True)
-        keep = labels[coo.row] == labels[coo.col]
+        # Index integer group codes per edge. Expanding long sample names twice
+        # across a large graph can use several GB just for this comparison.
+        codes = np.unique(labels, return_inverse=True)[1].ravel()
+        coo = matrix.tocoo(copy=False)
+        keep = codes[coo.row] == codes[coo.col]
         blocked = sparse.csr_matrix(
             (coo.data[keep], (coo.row[keep], coo.col[keep])),
             shape=coo.shape,
@@ -175,8 +178,8 @@ class ConditionScorer:
         design = str(design).lower()
         if design != "independent":
             raise NotImplementedError(
-                "scCS v0.8 currently supports independent-group condition designs only. "
-                "Paired/repeated-measure inference will be added separately."
+                "scCS supports independent-group condition designs only. "
+                "Paired and repeated-measure designs are unsupported."
             )
 
         if replicate_key is not None:
@@ -337,6 +340,11 @@ class ConditionScorer:
 
         Parameters
         ----------
+        transition_matrix
+            Optional dense or sparse cell-to-cell transition matrix from a
+            velocity workflow such as scVelo, UniTVelo or RegVelo. Align both
+            axes to the full AnnData observation order, with source cells in
+            rows. Convert cell-by-gene velocities to transitions upstream.
         transition_scope
             ``"pooled"`` keeps the supplied/full transition graph.
             ``"condition"`` removes edges connecting different conditions.
@@ -1396,7 +1404,7 @@ class ConditionScorer:
         figsize_per_panel: tuple[float, float] = (6.2, 5.3),
         **plot_star_kwargs,
     ):
-        """Plot the pooled v0.8 star separately for every condition.
+        """Plot the pooled star separately for every condition.
 
         Geometry and score scaling remain pooled.  Each panel simply masks the
         pooled result to cells from one condition, which makes condition panels
@@ -1415,6 +1423,7 @@ class ConditionScorer:
             ncols,
             figsize=(figsize_per_panel[0] * ncols, figsize_per_panel[1] * nrows),
             squeeze=False,
+            layout="constrained",
         )
         pooled = self._require_fitted_result()
         values = self._scorer._star_metric_values(pooled, color_by)
@@ -1451,9 +1460,23 @@ class ConditionScorer:
             axis.set_visible(False)
         fig.suptitle(
             f"scCS pooled geometry by condition ({population})",
-            y=1.01,
         )
-        fig.subplots_adjust(wspace=0.50, hspace=0.35)
+        # One key for the pooled colors leaves adjacent panels unobstructed.
+        entries = {}
+        for axis in axes.ravel():
+            legend = axis.get_legend()
+            if legend is not None:
+                handles, labels = axis.get_legend_handles_labels()
+                entries.update(zip(labels, handles))
+                legend.remove()
+        if entries:
+            fig.legend(
+                entries.values(),
+                entries.keys(),
+                loc="outside lower center",
+                frameon=False,
+                ncols=min(len(entries), max(1, int(fig.get_figwidth() / 2.8))),
+            )
         return fig
 
     def plot_gene_expression_star_grid(
@@ -1548,6 +1571,7 @@ class ConditionScorer:
             ncols,
             figsize=(figsize_per_panel[0] * ncols, figsize_per_panel[1] * nrows),
             squeeze=False,
+            layout="constrained",
         )
         for condition, mask, limits_pair, axis in zip(
             self.conditions,
@@ -1573,7 +1597,6 @@ class ConditionScorer:
             axis.set_visible(False)
         fig.suptitle(
             f"{gene} expression by condition ({population})",
-            y=1.01,
         )
         return fig
 
@@ -1753,9 +1776,7 @@ class ConditionScorer:
     ):
         """Plot replicate-level progression velocity by condition.
 
-        This is the v0.8 visualization corresponding to the familiar
-        ``trajectory_shift`` name.  It does not test cell-level pseudotime
-        distributions.
+        Each value summarizes progression in one biological replicate.
         """
         return self.plot_replicate_outcomes(
             results=results,

@@ -19,19 +19,35 @@ velocity. It answers a narrower question:
 > forward, backward, or ambiguously along the supplied ordering?
 
 
-## Start here
+## Choosing an scCS analysis
 
-New to scCS? Read the [Introduction](https://sccs-py.readthedocs.io/en/latest/introduction.html) before the API pages. It explains what scCS assumes, how DFFP differs from a projected velocity vector, how to choose a scorer and ordering, and how to interpret CFA, DFR, FFS, RC, UFP, and SOF together. The [Mathematical framework](https://sccs-py.readthedocs.io/en/latest/mathematical_framework.html) page derives the discounted hitting-probability equations and Signed Ordering Flux step by step.
+Start with a root population, at least two candidate fates and a directed transition graph.
+Count the conditions you want to compare. Replicate libraries within one condition
+still count as one condition.
 
-Recommended learning order:
+| Study design | Scorer | Example |
+| --- | --- | --- |
+| Describe one condition | `SingleScorer` | [Pancreatic endocrine fates](tutorials/01_pancreas_single_scorer.ipynb) |
+| Compare two conditions | `PairScorer` | [Two-group comparison](tutorials/03_pancreas_pair_scorer.ipynb) |
+| Compare three or more conditions | `MultiScorer` | [Retinal development across four ages](tutorials/25_clark_fetal_retina_multiscorer.ipynb) |
 
-1. [Introduction](https://sccs-py.readthedocs.io/en/latest/introduction.html) and [mathematical framework](https://sccs-py.readthedocs.io/en/latest/mathematical_framework.html);
-2. [Pancreas or Schwann SingleScorer tutorial](https://sccs-py.readthedocs.io/en/latest/tutorials_single.html);
-3. [Methods and interpretation tutorials](https://sccs-py.readthedocs.io/en/latest/tutorials_methods.html);
-4. [PairScorer](https://sccs-py.readthedocs.io/en/latest/tutorials_pair.html) or [MultiScorer](https://sccs-py.readthedocs.io/en/latest/tutorials_multi.html) for replicate-aware conditions;
-5. [Downstream analysis](https://sccs-py.readthedocs.io/en/latest/tutorials_downstream.html) and [scalability](https://sccs-py.readthedocs.io/en/latest/tutorials_scalability.html).
+[![Figure 5. Choosing an scCS analysis by condition count, cell ordering, scoring mode, graph scope, replication and desired outputs.](docs/_static/choosing-an-sccs-analysis.png)](docs/_static/choosing-an-sccs-analysis.png)
 
-For interpretation beyond the standard workflow, explore [Non-trivial questions](https://sccs-py.readthedocs.io/en/latest/tutorials_validation.html): abundance versus fate affinity, horizon and anchor choices, reversible dynamics, uncertainty, and the relationship to CellRank. The [Practical cases](https://sccs-py.readthedocs.io/en/latest/tutorials_practical.html) cover AML, LARRY, embryonic chromaffin development, B-cell differentiation and developing mouse retina across four embryonic ages.
+*Figure 5 from the scCS manuscript.* Select the image to enlarge it, or read
+the [method selection guide](https://sccs-py.readthedocs.io/en/latest/method_selection.html).
+
+### Start with the notebooks
+
+Follow the [local setup](#documentation-and-tutorials) or browse the
+[executed tutorials](https://sccs-py.readthedocs.io/en/latest/tutorials.html).
+The [input guide](docs/tutorial_inputs.rst) explains which objects are ready to score.
+On Read the Docs, expand **Preparation code** to inspect setup steps. In
+JupyterLab, **Run All** executes folded cells too.
+
+For a worked example of what happens when a path leaves a branch and returns,
+see [Choosing a model for future fate](tutorials/07_method_selection.ipynb).
+The [mathematical framework](https://sccs-py.readthedocs.io/en/latest/mathematical_framework.html)
+derives the discounted hitting probabilities and signed ordering flux.
 
 ## Two explicit scoring modes
 
@@ -82,7 +98,7 @@ in the [tutorial documentation](https://sccs-py.readthedocs.io/en/latest/tutoria
 pip install scCS-py
 ```
 
-RNA-velocity utilities require the optional scVelo dependency:
+Install the optional scVelo integration to convert scVelo velocity graphs or draw scVelo stream plots.
 
 ```bash
 pip install "scCS-py[velocity]"
@@ -93,6 +109,25 @@ For all optional analysis features:
 ```bash
 pip install "scCS-py[all]"
 ```
+
+## Velocity inputs
+
+You can estimate RNA velocity with **scVelo, UniTVelo, RegVelo**, or any other
+package that provides velocity estimates for your cells. The estimator and
+the transition model are separate choices.
+
+- With a standard scVelo velocity graph, call `scorer.fit(scoring_mode="future_fate")`.
+  scCS uses the scVelo adapter to obtain transition probabilities.
+- With a cell-to-cell transition matrix `T`, call
+  `scorer.fit(transition_matrix=T, scoring_mode="future_fate")`.
+  This works with SingleScorer, PairScorer and MultiScorer without scVelo.
+- If you have a cell-by-gene velocity matrix, use the estimator's recommended
+  workflow to construct a directed cell-to-cell transition matrix first.
+
+Use a finite, nonnegative matrix of shape `(adata.n_obs, adata.n_obs)`.
+Both axes must follow `adata.obs_names`, with source cells in rows and
+destination cells in columns. The [input guide](https://sccs-py.readthedocs.io/en/latest/tutorial_inputs.html#velocity-inputs)
+shows how to run preflight checks and fit a supplied matrix.
 
 ## Quick start: future-fate scoring
 
@@ -279,41 +314,49 @@ See **Method selection** in the documentation and the package-backed decision no
 
 ## Documentation and tutorials
 
-The repository contains six complete dataset-specific scorer guides:
+Start from this checkout so the notebooks and their helpers match. In a
+Python 3.12 environment, run these commands beside `pyproject.toml`.
 
-- pancreas SingleScorer;
-- RegVelo Schwann SingleScorer;
-- pancreas PairScorer;
-- RegVelo Schwann PairScorer;
-- pancreas MultiScorer;
-- RegVelo Schwann MultiScorer.
+```bash
+python -m pip install -c constraints-tutorials.txt -e ".[tutorials]"
+jupyter lab tutorials/
+```
 
-It also contains:
+Open **01** for the pancreas or **02** for the Schwann furcation. The first
+analysis step is loading an unscored AnnData with fitted velocity.
 
-- a visual DFFP method-selection tutorial;
-- a visual guide to turning, loop-like, mixed, and retrograde branches;
-- a package-backed pancreas and Schwann method-decision reproduction;
-- dedicated pancreas and Schwann downstream-analysis tutorials;
-- a single-process, in-memory, no-chunking scalability notebook whose exact
-  target ladder extends to 200 million cells.
+```python
+from scCS import tutorials as tut
 
-The pancreas and Schwann tutorials load their public datasets and prepare RNA velocity.
-Completed preprocessing fits are cached for reuse across notebooks. The Schwann tutorials use dynamical velocity as
-their primary model. Every guide covers ordering validation, preflight diagnostics,
-discounted future-fate scoring, anchor and horizon sensitivity, population and
-cell-level visualization, native/display velocity QC, gene-expression visualization,
-replicate-aware inference where applicable, and reproducible export. PairScorer and
-MultiScorer notebooks include a clearly labeled controlled demonstration mode and a
-separate real-study path requiring genuine condition and biological-replicate
-metadata.
+adata = tut.pancreas()
+```
 
-Run the Practical cases from a repository checkout. The AML, LARRY, chromaffin and B-cell notebooks download their own inputs. The [embryonic retina MultiScorer tutorial](https://sccs-py.readthedocs.io/en/latest/tutorials/25_clark_fetal_retina_multiscorer.html) compares how neurogenic progenitors reach RGC, photoreceptor and amacrine/horizontal precursors from E12 to E18. To rerun the figures, download the fitted Clark H5AD from the [v1.0.1 release assets](https://github.com/mcrewcow/scCS/releases/tag/v1.0.1) and follow the [retina input guide](https://sccs-py.readthedocs.io/en/latest/clark_retina_data.html). The datasets are separate downloads from the Python package. See the [Practical cases input guide](https://sccs-py.readthedocs.io/en/latest/tutorials_practical.html#data-needed-to-run-the-cases).
+If you have the optional data archives, extract them beside `pyproject.toml`.
+The [input guide](docs/tutorial_inputs.rst) covers file locations, provenance
+and rebuilding the fits. If no local input or cache is available, the
+pancreas and Schwann loaders check GitHub for a matching release asset.
+They verify each downloaded H5AD and reuse it on subsequent runs. If the
+asset is absent, the loaders fit the original data once and cache the result.
 
-The repository also contains a method-selection tutorial explaining rejected
-alternatives, a guide to complex/loop-like/retrograde branches, and the package-API
-reproduction of the pancreas and RegVelo Schwann decision benchmark, together with
-API reference, diagnostics, scalability guidance, and a
-[Changelog](https://sccs-py.readthedocs.io/en/latest/changelog.html).
+| Question | Tutorials |
+| --- | --- |
+| Which fates can the root reach? | 01–02 with SingleScorer |
+| How do two or more groups differ? | 03–06 with PairScorer and MultiScorer |
+| How does the method behave on complex branches? | 07–09 |
+| Which genes track the score? | 10–11 |
+| How does the solver scale? | 12 |
+| How does the method behave in controlled tests? | 13–17 and 20 |
+| How do observed conditions, samples or ages compare? | 18–19 and 21–25 |
+
+Tutorials 03–06 explicitly simulate technical samples and a known transition
+shift. To use real biological replicates, set `STUDY_PATH` and update the
+design and furcation in the notebook. This skips the simulation.
+
+The [practical cases](docs/tutorials_practical.rst) include AML, LARRY,
+chromaffin cells, B cells and neuroblastoma. Tutorial 25 tracks embryonic
+retinal progenitors across four ages. It downloads and verifies the
+[fitted retinal object](https://github.com/mcrewcow/scCS/releases/download/v1.0.1/Clark_retina_velocity_fitted.h5ad) on first use.
+Datasets stay outside the Python package.
 
 Documentation: https://sccs-py.readthedocs.io/
 

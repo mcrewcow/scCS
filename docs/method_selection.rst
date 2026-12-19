@@ -1,5 +1,47 @@
-Method selection
-================
+Choosing an scCS analysis
+=========================
+
+Start with a root, two or more candidate fates and a directed transition
+graph. Follow Figure 5 from top to bottom. You can select the image to zoom in.
+
+.. figure:: _static/choosing-an-sccs-analysis.png
+   :alt: Figure 5. Six decisions for an scCS analysis, described in the steps below.
+   :width: 100%
+   :align: center
+
+   Figure 5 from the scCS manuscript. The study design determines which
+   comparisons you can make and how to interpret them.
+
+From study design to results
+----------------------------
+
+1. **Count conditions.** Use :doc:`SingleScorer <tutorials_single>` for one
+   condition, :doc:`PairScorer <tutorials_pair>` for two or
+   :doc:`MultiScorer <tutorials_multi>` for three or more. Four donors from
+   a single condition still represent one condition.
+2. **Choose a cell ordering.** Use latent time or pseudotime for development,
+   a per-cell signature for pathway response, or a measured continuous
+   variable. Check which end represents progression. See :doc:`concepts`.
+3. **Choose the question.** Use ``instantaneous`` to examine the next
+   transition. Use ``future_fate`` to estimate the chance of reaching
+   a selected endpoint before stopping. In the latter case, test sensitivity
+   to the horizon and the cells that define arrival.
+4. **Choose the graph scope.** A pooled graph can cross group boundaries.
+   Restricting transitions by condition or replicate removes those edges.
+   Check how much transition probability remains and whether anchors are reachable.
+5. **Identify independent units.** With one library per group, describe
+   the effects. With independent replicates, check eligibility and permutation
+   resolution. For paired or repeated measurements, export the unit summaries
+   and model the pairing. See :doc:`condition_inference`.
+6. **Choose outputs.** Inspect the native velocity field alongside the star.
+   Report reach and the fraction of cells with defined affinity before
+   comparing groups. For gene and pathway questions, see :doc:`downstream_analysis`.
+
+**Example.** The :doc:`developing retina study <tutorials/25_clark_fetal_retina_multiscorer>`
+has six libraries across four ages. Choose MultiScorer for the four ages.
+E12 and E16 each have one library, so the comparison across all ages is
+descriptive. Adding cells to either library would leave the number of
+independent units unchanged.
 
 Why not transform UMAP arrows directly?
 ---------------------------------------
@@ -48,7 +90,9 @@ DFFP solves
 with fixed anchor boundary values. It preserves the original graph, allows
 leave-and-return paths, keeps unresolved probability explicit, and stabilizes
 before unlimited mixing. See :doc:`mathematical_framework` for the complete
-derivation and tutorial 07 for visual comparisons.
+derivation. The :doc:`five-state example <tutorials/07_method_selection>`
+shows how a path that leaves the selected furcation and returns changes
+the predicted probability of reaching an endpoint.
 
 Reporting requirements
 ----------------------

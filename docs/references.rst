@@ -1,10 +1,13 @@
 References and software context
 ===============================
 
-scCS is designed to work with AnnData, Scanpy, and scVelo objects. RNA velocity,
-latent time, velocity pseudotime, terminal-state estimates, and transition graphs
-remain the responsibility of the source method. scCS adds supervised
-furcation-specific quantification and standardized visualization.
+scCS works with AnnData and supports :ref:`velocity-inputs` derived from
+`scVelo <https://scvelo.readthedocs.io/>`_,
+`UniTVelo <https://github.com/StatBiomed/UniTVelo>`_,
+`RegVelo <https://regvelo.readthedocs.io/>`_ and other estimators.
+Cite the method used for velocity inference and the method used to build
+the transition graph. Report how you derived the ordering and selected
+the root and candidate outcomes.
 
 The package decision notebooks document comparisons with transition pushforward,
 scVelo embedding projection, graph refitting on supervised coordinates, local

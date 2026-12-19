@@ -14,32 +14,28 @@ Limitations
 * Gene associations are hypothesis-generating and not causal evidence.
 * Very large future-fate solves remain more demanding than the instantaneous transform.
 
-Undefined conditional quantities
-----------------------------------
+Low reach and local motion
+--------------------------
 
-Below ``min_reach``, CFA, future-fate entropy and FFS are undefined (NaN).
-Conditional summaries exclude those cells; per-replicate counts and the fraction
-with defined affinity are reported separately. RC is conservatively zero while
-discounted fate contributions retain their actual probabilities. Interpret
-conditional preference with DFR, UFP and defined-affinity coverage; missing CFA
-is not a uniform preference. Gene associations use only cells with the target
-outcome defined and enforce the minimum cell count for each replicate.
+When few cells reach the selected fates, a high conditional affinity in that
+subset can misrepresent the whole root population. Report the fraction of
+roots with :ref:`defined affinity <undefined-conditional-quantities>` in every
+replicate. Signed Ordering Flux conditions on transitions retained in the
+selected furcation and uses average ranks for ties.
 
-Ordering ranks use average ranks for ties. Thus permuting cells tied at the
-same ordering cannot create SOF. SOF remains conditional on transitions retained
-within the selected furcation. DFFP horizons count discounted graph steps, not
-physical elapsed time, and these associations alone do not prove irreversible
-biological commitment.
+The default ``scoring_mode="instantaneous"`` measures local motion. In a
+two-fate geometry, cosine affinity captures the sign of a collinear
+displacement but cannot distinguish mixture strength along that ray.
+For endpoint reach and relative preference, choose
+``scoring_mode="future_fate"``. See the :doc:`method guide <method_selection>`.
 
-Instantaneous mode remains the default for backward compatibility. In two-fate
-instantaneous geometry, cosine affinity measures the sign of a collinear
-displacement and cannot distinguish mixture strength along that ray. The
-biological tutorials explicitly choose future-fate mode.
+Cell alignment when reloading a fit
+------------------------------------
 
-Export and reload validate unique cell IDs. New saves retain the full graph
-axis and can be loaded against a reordered copy of the same full cell set.
-Reordering the scorer's live AnnData requires reload or rebuilding. Partial
-legacy saves lacking the full cell axis must be rebuilt.
+Export and reload require unique cell IDs. Saved models with the full graph
+axis can be reloaded against a reordered copy of the same full cell set.
+If you reorder a fitted scorer's AnnData, reload or rebuild the scorer.
+Older saves missing the full cell axis require rebuilding.
 
 Discounting and relative fate preference
 ----------------------------------------

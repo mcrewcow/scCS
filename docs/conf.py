@@ -44,7 +44,52 @@ html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "")
 html_logo = "_static/logo.png"
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
+html_js_files = ["tutorial-folds.js"]
 templates_path = ["_templates"]
 
 nbsphinx_execute = "never"
 nbsphinx_allow_errors = False
+
+# Keep the previous checkpoint URL useful for bookmarks and published links.
+html_extra_path = ["_redirects"]
+
+
+def _fold_preparation(app, doctree, docname):
+    """Wrap tagged inputs in native details, leaving outputs visible and searchable."""
+    if app.builder.format != "html" or not docname.startswith("tutorials/"):
+        return
+    import json
+    from docutils import nodes
+    from sphinx.errors import SphinxError
+
+    path = Path(app.srcdir, docname + ".ipynb")
+    if not path.is_file():
+        return
+    notebook = json.loads(path.read_text(encoding="utf-8"))
+    cells = [
+        c for c in notebook["cells"]
+        if c["cell_type"] == "code" and c["metadata"].get("nbsphinx") != "hidden"
+    ]
+    inputs = [
+        node for node in doctree.findall(nodes.container) if "nbinput" in node["classes"]
+    ]
+    if len(inputs) != len(cells):
+        raise SphinxError(f"Cannot match the rendered code cells in {docname} to their sources.")
+    for cell, block in zip(cells, inputs):
+        if "sccs-prep" not in cell["metadata"].get("tags", []):
+            continue
+        parent = block.parent
+        position = parent.index(block)
+        source = "".join(cell["source"])
+        label = "Preparation code" if source.startswith(("import ", "from ")) else "Export code"
+        opening = (
+            '<details class="sccs-prep"><summary>'
+            f'{label}<span class="sccs-step">Cell {cell["execution_count"]}</span>'
+            '</summary>'
+        )
+        parent.insert(position, nodes.raw("", opening, format="html"))
+        parent.insert(position + 2, nodes.raw("", "</details>", format="html"))
+
+
+def setup(app):
+    app.connect("doctree-resolved", _fold_preparation)

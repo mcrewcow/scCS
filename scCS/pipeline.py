@@ -1,4 +1,4 @@
-"""Integrated v0.8 scoring pipeline for one supervised furcation."""
+"""Instantaneous scoring pipeline for one supervised furcation."""
 
 from __future__ import annotations
 
@@ -239,7 +239,7 @@ class FurcationScoreResult:
         metadata_key: str = "sccs",
         compact_metadata: bool = False,
     ) -> None:
-        """Write v0.8 outputs to full-length AnnData containers."""
+        """Write the scores to full-length AnnData containers."""
         n_obs = adata.n_obs
         selected = cell_indices(adata, self.cell_ids)
         k = len(self.fate_names)
@@ -527,7 +527,7 @@ def score_furcation(
     committed_specificity_threshold: float = 0.25,
     write_to_adata: bool = False,
 ) -> FurcationScoreResult:
-    """Run the integrated v0.8 engine on one manual furcation."""
+    """Run the instantaneous scoring engine on one manual furcation."""
     embedding = build_scoring_embedding(
         adata,
         furcation,
