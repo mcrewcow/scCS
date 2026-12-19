@@ -9,14 +9,16 @@ furcation. It combines an RNA-velocity transition graph, a continuous ordering,
 and user-supplied root and fate annotations while keeping scientific dynamics
 separate from the standardized root-plus-star display.
 
-New users should begin with :doc:`introduction`, then follow :doc:`quickstart`
-and one of the complete pancreas or Schwann tutorials.
+Start with the :doc:`analysis decision guide <method_selection>` to choose
+a scorer, ordering and graph for your study. Then follow :doc:`quickstart`
+or run the :doc:`pancreas and Schwann examples <tutorials_single>`.
 
 .. toctree::
    :maxdepth: 2
    :caption: Getting started
 
    introduction
+   method_selection
    installation
    quickstart
    concepts
@@ -28,7 +30,6 @@ and one of the complete pancreas or Schwann tutorials.
 
    mathematical_framework
    metrics
-   method_selection
    validation
 
 .. toctree::
@@ -46,6 +47,7 @@ and one of the complete pancreas or Schwann tutorials.
    :caption: Tutorials
 
    Overview <tutorials>
+   tutorial_inputs
    tutorials_single
    tutorials_pair
    tutorials_multi

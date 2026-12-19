@@ -324,6 +324,23 @@ def test_low_replicate_count_warns_but_scores_at_hard_minimum():
     assert set(results) == {"control", "treated"}
 
 
+def test_sparse_group_filter_matches_dense_without_mutating_input():
+    from scipy import sparse
+
+    from scCS.condition import _block_transition_matrix
+
+    prefix = "long sample identifier " * 10
+    groups = np.array([prefix + key for key in ("α", "β", "α", "γ", "β")])
+    values = np.arange(25, dtype=float).reshape(5, 5)
+    expected = np.where(groups[:, None] == groups[None, :], values, 0)
+    for factory in (sparse.csr_matrix, sparse.csc_matrix, sparse.coo_matrix):
+        graph = factory(values)
+        filtered = _block_transition_matrix(graph, groups)
+        np.testing.assert_array_equal(filtered.toarray(), expected)
+        np.testing.assert_array_equal(graph.toarray(), values)
+        assert filtered.nnz == np.count_nonzero(expected)
+
+
 def test_transition_scope_condition_blocks_cross_condition_edges():
     adata = make_condition_adata(
         ["control", "treated"],

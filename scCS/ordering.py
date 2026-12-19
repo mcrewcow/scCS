@@ -1,4 +1,4 @@
-"""Root-arm ordering transform for the supervised v0.8 furcation star.
+"""Root-arm ordering transform for the supervised furcation star.
 
 The user supplies one annotated root population and two or more annotated
 terminal populations.  Annotation determines which side of the furcation each

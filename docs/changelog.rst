@@ -1,6 +1,30 @@
 Changelog
 =========
 
+1.0.2
+-----
+
+* Document how to use velocity estimates from scVelo, UniTVelo, RegVelo
+  and other packages with an explicit :ref:`cell-to-cell matrix <velocity-inputs>`.
+* Use the :doc:`Figure 5 decision diagram <method_selection>` to select a
+  scorer, ordering and graph appropriate for the experimental design.
+* Explain key notebook steps and fold preparation code in the rendered
+  tutorials and JupyterLab. The :ref:`retinal example <clark-retina>` now
+  links directly to the deposited checkpoint.
+* Lay out root and fate labels inside star plots, including multi-panel
+  expression plots with colorbars. Space gene labels in the downstream
+  volcano plots while keeping the same selected extremes.
+* Verify prepared core data against the packaged checksums on download.
+* Load unscored pancreas and Schwann inputs with the new
+  :doc:`tutorial helpers <tutorial_inputs>`. Keep the optional preparation
+  workflow separate from sample simulation and scCS fitting.
+* Simplify the 25 teaching notebooks. Tutorials 03–06 use an explicit
+  study file to bypass simulated samples and graph changes.
+* Reuse prepared practical inputs and verify the fitted retinal checkpoint
+  before analysis. Bring the neuroblastoma examples into the tutorial index.
+* Reduce memory use on large sparse graphs by encoding group labels once
+  per cell when filtering transitions by condition or sample.
+
 1.0.1 — 2026-12-06
 ------------------
 
@@ -21,8 +45,8 @@ Changelog
 * Add an executed :doc:`retinal MultiScorer tutorial
   <tutorials/25_clark_fetal_retina_multiscorer>` using 62,926 cells across
   E12, E14, E16 and E18. Compare three precursor populations on pooled,
-  within-age and within-library velocity graphs. The :doc:`data guide
-  <clark_retina_data>` identifies the fitted input for this analysis.
+  within-age and within-library velocity graphs. The :ref:`retinal example
+  <clark-retina>` identifies the fitted input for this analysis.
 * Add live package, monthly download, documentation and CI badges to the README.
 * Skip the optional scVelo plotting test when scVelo is absent.
 

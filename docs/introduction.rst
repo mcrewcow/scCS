@@ -27,6 +27,11 @@ the supervised assumptions explicit and then quantifies their consequences.
 Required inputs
 ---------------
 
+RNA velocity can come from **scVelo, UniTVelo, RegVelo** or another package.
+For future-fate scoring, use a compatible scVelo graph or pass the directed
+cell-to-cell transition matrix explicitly. See :ref:`velocity-inputs` for
+the expected dimensions and a worked example.
+
 .. list-table::
    :header-rows: 1
    :widths: 24 38 38
@@ -36,7 +41,7 @@ Required inputs
      - Typical source
    * - RNA-velocity transition graph
      - Defines directed future transitions in the original biological manifold
-     - scVelo velocity graph or another row-stochastic transition matrix
+     - A scVelo velocity graph or a cell-to-cell transition matrix from your chosen workflow
    * - Root annotation
      - Defines the shared incoming population
      - Curated cell-type or state annotation
@@ -77,6 +82,10 @@ outward.
 
 Which scorer should I use?
 --------------------------
+
+Use the :doc:`decision diagram <method_selection>` to connect your study
+design to a scorer, scoring mode and graph. Count experimental conditions
+separately from the libraries that represent each condition.
 
 .. list-table::
    :header-rows: 1

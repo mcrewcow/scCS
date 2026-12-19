@@ -1,4 +1,4 @@
-"""Preflight diagnostics for scCS v0.8 workflows."""
+"""Preflight diagnostics for scCS workflows."""
 
 from __future__ import annotations
 
@@ -270,7 +270,9 @@ def single_preflight(
                 diagnostics,
                 "velocity_missing",
                 "error",
-                "No scVelo velocity graph or supplied projected velocities are available.",
+                "No graph, transition matrix or projected velocity was found. "
+                "For an external cell-to-cell matrix, run preflight(check_velocity=False) "
+                "before fitting and pass transition_matrix=T to fit().",
             )
         else:
             _append(

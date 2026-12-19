@@ -1,4 +1,4 @@
-"""Transition-matrix adapters for scCS v0.8."""
+"""Transition-matrix adapters for scCS."""
 
 from __future__ import annotations
 

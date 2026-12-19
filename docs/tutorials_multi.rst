@@ -2,8 +2,9 @@ MultiScorer
 ===========
 
 Compare three or more conditions with replicate-level omnibus tests, post-hoc
-comparisons and planned contrasts. Demonstration perturbations are software
-examples rather than biological treatment evidence.
+comparisons and planned contrasts. The examples below simulate group labels and change
+transition probabilities by design. Use the observed metadata in your own
+study to assess biological differences.
 
 .. toctree::
    :maxdepth: 1

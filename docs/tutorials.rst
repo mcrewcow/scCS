@@ -1,46 +1,60 @@
 Tutorials
 =========
 
-The pancreas and Schwann tutorials introduce the scorers using public RNA-velocity
-data. The :doc:`Practical cases <tutorials_practical>` use observed developmental
-stages and treatment conditions. Each case identifies its data source, required
-inputs and the graph used for the comparison.
+Read the figures and tables here, or follow the :doc:`installation` and
+:doc:`input guide <tutorial_inputs>` to run the examples locally.
 
-Getting started
----------------
+Expand **Preparation code** or **Export code** to see the hidden lines.
+On pages with multiple folded cells, the first control opens them all.
+In JupyterLab, **Run All** executes folded cells as well as visible ones.
+The fold only changes what you see.
 
-Create the environment described in :doc:`installation`. Begin with a
-SingleScorer notebook, then continue with the corresponding PairScorer,
-MultiScorer and downstream analysis notebooks:
+First analysis
+--------------
 
-* Pancreas: 01, 03, 05, then 10.
-* Schwann: 02, 04, 06, then 11.
-* Embryonic retina: :doc:`tutorials/25_clark_fetal_retina_multiscorer` compares three precursor populations across four ages.
-* Method interpretation: 07 and 08; sensitivity to model choices: 09.
-* Synthetic scalability: 12, using the standard profile first.
+Start with a single annotated furcation. Follow the same dataset across
+the row to compare conditions and relate commitment to gene expression.
 
-The Schwann tutorials use dynamical RNA velocity. Reconstructed inverse
-CytoTRACE is specific to that benchmark, rather than a universal ordering
-recommendation. Completed public-data preprocessing fits are cached for reuse.
+.. list-table::
+   :header-rows: 1
+   :widths: 21 20 19 20 20
 
-The pancreas and Schwann PairScorer and MultiScorer notebooks offer a controlled demonstration mode for
-software examples and a real-study path requiring genuine condition and
-biological-replicate metadata. Pseudo-conditions are not biological evidence.
-Cell-level gene associations are exploratory; formal inference requires
-independent biological replicates.
+   * - Dataset
+     - One group
+     - Two groups
+     - Three groups
+     - Genes
+   * - Pancreas
+     - :doc:`01 · SingleScorer <tutorials/01_pancreas_single_scorer>`
+     - :doc:`03 · PairScorer <tutorials/03_pancreas_pair_scorer>`
+     - :doc:`05 · MultiScorer <tutorials/05_pancreas_multi_scorer>`
+     - :doc:`10 · Expression <tutorials/10_pancreas_downstream_analysis>`
+   * - Schwann
+     - :doc:`02 · SingleScorer <tutorials/02_schwann_single_scorer>`
+     - :doc:`04 · PairScorer <tutorials/04_schwann_pair_scorer>`
+     - :doc:`06 · MultiScorer <tutorials/06_schwann_multi_scorer>`
+     - :doc:`11 · Expression <tutorials/11_schwann_downstream_analysis>`
 
-The notebooks retain their recorded outputs and environment information.
-Their figures can be read here without running a notebook locally.
+Both datasets use dynamical RNA velocity. The pancreas analysis uses
+latent time for ordering and the Schwann analysis uses inverse CytoTRACE.
 
-Tutorial sections
+The two- and three-group examples simulate technical samples and a known
+change in transitions. Set ``STUDY_PATH`` to your own fitted file and specify
+your labels to skip simulation. Formal comparisons require independent
+biological replicates. Cell-level gene associations are exploratory.
+
+Further questions
 -----------------
 
-* :doc:`tutorials_single`: score and visualize one furcation.
-* :doc:`tutorials_pair`: compare two conditions on a shared annotated fork.
-* :doc:`tutorials_practical`: work through AML, LARRY, chromaffin, B-cell and developing retina studies.
-* :doc:`tutorials_multi`: compare three or more conditions.
-* :doc:`tutorials_methods`: understand method choices and complex dynamics.
-* :doc:`tutorials_downstream`: investigate expression and gene associations.
-* :doc:`tutorials_scalability`: measure complete numerical workloads.
-* :doc:`tutorials_validation`: non-trivial questions about abundance, reach,
-  reversible dynamics, uncertainty and comparisons with CellRank.
+* **Which method fits my question?** Use the :doc:`method guide <method_selection>`
+  and :doc:`worked comparisons <tutorials_methods>` to choose between local
+  motion and discounted future outcomes.
+* **What changes across real samples?** Explore the :doc:`practical cases
+  <tutorials_practical>` or open the :doc:`embryonic retina study
+  <tutorials/25_clark_fetal_retina_multiscorer>` to compare four ages.
+* **How robust are the results?** The :doc:`validation examples
+  <tutorials_validation>` test abundance, reach, reversible dynamics,
+  uncertainty and agreement with CellRank.
+* **How much memory do I need?** Start with the standard
+  :doc:`scalability benchmark <tutorials/12_scalability_no_chunking>`
+  before attempting larger workloads.

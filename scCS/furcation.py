@@ -1,4 +1,4 @@
-"""Annotation-defined furcations for scCS v0.8.
+"""Annotation-defined furcations for scCS.
 
 A :class:`Furcation` is deliberately simple and supervised: one manually
 annotated root population gives rise to two or more manually annotated

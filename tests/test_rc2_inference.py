@@ -286,58 +286,29 @@ def test_two_fate_adjustment_preserves_actual_effect_and_exact_pvalue():
     assert second.pvalue_adj == first.pvalue
 
 
-def test_scalability_reports_skipped_and_unrequested_without_allocating(tmp_path):
-    import json
-    import os
-    from pathlib import Path
+def test_scalability_reports_skipped_and_unrequested_without_allocating(tmp_path, monkeypatch):
     import pandas as pd
-
-    path = (
-        Path(__file__).resolve().parents[1]
-        / "tutorials/12_scalability_no_chunking.ipynb"
-    )
-    if not path.exists():
-        pytest.skip("Executed notebooks are provided in the full source archive.")
-    cells = json.loads(path.read_text())["cells"]
-    code = ["".join(c["source"]) for c in cells if c["cell_type"] == "code"]
+    from scCS.tutorials import scaling
 
     def forbidden(*args):
-        raise AssertionError(
-            "A skipped workload must not allocate its graph or arrays."
-        )
+        raise AssertionError("A skipped workload must never allocate a graph or arrays.")
 
-    scope = dict(
-        pd=pd,
-        np=np,
-        os=os,
-        OUTPUT_DIR=tmp_path,
-        display=lambda *args: None,
-        TARGET_CELLS=[10_000],
-        REALISTIC_TARGET_CELLS=[100_000],
-        MEMORY_SAFETY_FRACTION=0,
-        N_FATES=4,
-        GRAPH_DEGREE=4,
-        GRAPH_OUTCOMES=3,
-        REALISTIC_GRAPH_DEGREE=30,
-        SCALABILITY_PROFILE="standard",
-        RANDOM_SEED=1,
-        metric_transform_bytes=lambda *args: 1,
-        graph_solve_bytes=lambda *args: 1,
-        current_rss_bytes=lambda: 0,
-        run_metric_transform=forbidden,
-        run_graph_solve=forbidden,
-    )
-    for prefix in [
-        "metric_results = []",
-        "graph_results = []",
-        "realistic_graph_results = []",
-    ]:
-        exec(next(s for s in code if s.startswith(prefix)), scope)
-    for key in ["metric_results", "graph_results", "realistic_graph_results"]:
-        assert set(scope[key]["status"]) == {"SKIPPED_INSUFFICIENT_MEMORY"}
-    exec(next(s for s in code if s.startswith("status_200m =")), scope)
-    assert set(scope["status_200m"].status) == {"NOT_REQUESTED"}
-    assert len(pd.read_csv(tmp_path / "status_200m.csv")) == 2
+    monkeypatch.setattr(scaling, "_metric_transform", forbidden)
+    monkeypatch.setattr(scaling, "_graph_solve", forbidden)
+    benchmark = scaling.Benchmark(memory_fraction=0)
+    results = benchmark.run_metrics(), benchmark.run_graph(), benchmark.run_degree30()
+    for table in results:
+        assert set(table.status) == {"SKIPPED_INSUFFICIENT_MEMORY"}
+    benchmark.export(tmp_path, *results)
+    status = pd.read_csv(tmp_path / "status_200m.csv")
+    assert set(status.status) == {"NOT_REQUESTED"}
+    assert set(status.workload) == {"cellwise_DFFP_metrics", "full_DFFP_graph_solve"}
+    assert len(status) == 2
+
+    exact = scaling.Benchmark(profile="exact_200m", memory_fraction=0)
+    assert set(exact.run_degree30().status) == {"NOT_REQUESTED"}
+    with pytest.raises(MemoryError, match="200,000,000"):
+        exact.run_graph()
 
 
 @pytest.mark.parametrize(

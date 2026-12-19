@@ -1,4 +1,4 @@
-"""Direct transition-based velocity projection for scCS v0.8."""
+"""Direct transition-based velocity projection for scCS."""
 
 from __future__ import annotations
 

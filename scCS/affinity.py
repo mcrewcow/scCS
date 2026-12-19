@@ -1,6 +1,6 @@
-"""Directional fate affinity and commitment strength for scCS v0.8.
+"""Directional fate affinity and commitment strength for scCS.
 
-The v0.8 scientific model separates two biological quantities:
+The instantaneous model separates two biological quantities.
 
 * directional affinity: where the fate-directed projected velocity points;
 * commitment strength: how large the fate-directed projected velocity is.
@@ -151,7 +151,7 @@ class MagnitudeScaler:
     ``m**power / (m**power + scale**power)``.
 
     ``scale`` is estimated from a quantile of positive reference magnitudes.
-    The default 75th percentile was selected in the real-pancreas v0.8
+    The default 75th percentile was selected in the pancreas
     benchmark because it was robust to outliers, avoided hard clipping, and
     remained conservative for weak velocities.
     """

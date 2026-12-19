@@ -1,4 +1,4 @@
-name: sccs-100
+name: sccs-tutorials
 channels:
   - conda-forge
 dependencies:

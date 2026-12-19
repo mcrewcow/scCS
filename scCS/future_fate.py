@@ -1,9 +1,7 @@
 """Discounted Future-Fate Propagation (DFFP) on an RNA-velocity graph.
 
-This module implements the graph-based scoring mode selected during the scCS
-v0.8 methodological benchmarks.  The scientific calculation remains in the
-original velocity graph.  The supervised star is used for standardized display
-and does not define the future-fate probabilities.
+The solver computes future-fate probabilities on the original velocity graph.
+The supervised star displays those probabilities.
 
 The main quantities are deliberately separate:
 

@@ -36,27 +36,36 @@ Single-population workflow
    result = scorer.score()
    scorer.plot_star(color_by="conditional_fate_affinity:Fate A")
 
-``fit`` uses an existing velocity graph or a supplied ``transition_matrix``.
-Prepare velocity in the original expression manifold; see :doc:`quickstart`.
+``fit`` can convert a scVelo graph or use an explicit cell-to-cell
+``transition_matrix``. The :ref:`velocity-inputs` guide shows how to use
+estimates from scVelo, UniTVelo, RegVelo and other packages.
 Use ``result.affinity_defined`` when summarizing conditional affinity and report
 reach and coverage separately. Scientific definitions are in :doc:`metrics`.
 
 Condition workflow
 ------------------
 
-Use the same build and fit steps with a condition scorer, providing
-``condition_obs_key`` and ``replicate_obs_key`` at construction. Then:
+For two conditions, identify the columns containing condition labels and
+independent biological samples. Fit the same supervised furcation across both
+conditions before testing a specific fate.
 
 .. code-block:: python
 
+   pair = scCS.PairScorer(
+       adata, root="Progenitor", branches=["Fate A", "Fate B"],
+       obs_key="cell_type", condition_obs_key="condition",
+       replicate_obs_key="sample_id",
+   )
+   pair.build_embedding(ordering_metric="pseudotime")
+   pair.fit(scoring_mode="future_fate")
    results = pair.score_all_conditions()
    replicates = pair.replicate_table(results)
    comparison = pair.compare_conditions(
        results, metric="conditional_fate_affinity", fate="Fate A"
    )
 
-Formal inference uses biological replicates. Undefined replicate outcomes raise
-by default; explicit exclusions are reported. See :doc:`condition_inference`.
+Undefined replicate outcomes raise by default. The comparison reports any
+explicit exclusions. See :doc:`condition_inference`.
 
 Common follow-up tasks
 ----------------------

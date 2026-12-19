@@ -1,4 +1,4 @@
-"""Reproducible pathway and regulon enrichment for scCS v0.8.
+"""Reproducible pathway and regulon enrichment for scCS.
 
 Local gene-set mappings and GMT files are the preferred reproducible input.
 Remote Enrichr libraries remain optional and are clearly recorded as a remote,
@@ -477,8 +477,7 @@ def export_enrichment_tables(
     )
 
 
-# The established name remains as a concise alias, but v0.8 accepts generic
-# commitment-gene tables rather than only terminal-vs-root DEGs.
+# This alias also accepts generic commitment-gene tables.
 run_enrichment_per_fate = run_commitment_enrichment
 
 

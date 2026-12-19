@@ -1,4 +1,4 @@
-"""Soft population commitment summaries for scCS v0.8."""
+"""Soft population commitment summaries for scCS."""
 
 from __future__ import annotations
 

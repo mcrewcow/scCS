@@ -1,4 +1,4 @@
-"""Replicate-aware pairwise condition comparison for scCS v0.8."""
+"""Replicate-aware pairwise condition comparison for scCS."""
 
 from __future__ import annotations
 
@@ -421,8 +421,7 @@ class PairScorer(ConditionScorer):
     ):
         """Plot biological-replicate outcome distributions by condition.
 
-        This retains the familiar pre-v0.8 method name while using biological
-        replicates, rather than cells, as the displayed independent units.
+        Each observation represents one independent biological replicate.
         ``plot_type`` may be ``"box"``, ``"violin"``, or ``"strip"``.
         """
         chosen = self._resolve_results(results)
@@ -658,11 +657,10 @@ class PairScorer(ConditionScorer):
         figsize: Optional[tuple[float, float]] = None,
         ax=None,
     ):
-        """Plot fate-specific v0.8 ``delta_CS`` values as a heatmap.
+        """Plot fate-specific ``delta_CS`` values as a heatmap.
 
         ``delta_CS`` is the replicate-aware condition-B minus condition-A
-        difference in mean soft commitment contribution.  It is not the old
-        angular-sector nCS statistic from pre-v0.8 releases.
+        difference in mean soft commitment contribution.
         """
         if len(statistics) == 0:
             raise ValueError("statistics is empty.")

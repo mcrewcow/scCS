@@ -1,4 +1,4 @@
-"""Replicate-aware multi-condition comparison for scCS v0.8."""
+"""Replicate-aware multi-condition comparison for scCS."""
 
 from __future__ import annotations
 
