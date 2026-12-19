@@ -40,10 +40,6 @@ Validation and benchmark data
   https://doi.org/10.6084/m9.figshare.20780344.v1. The data providers report
   dropEst/velocyto processing of the original inDrop reads:
   https://doi.org/10.1101/2022.09.12.507691.
-* Jiang et al. (2025), *Restoring mitochondrial quantity and quality to reverse
-  the Warburg effect and drive neuroblastoma differentiation*, PNAS. DOI:
-  https://doi.org/10.1073/pnas.2502483122.
-
 * Clark et al. (2019), *Single-Cell RNA-Seq Analysis of Retinal Development
   Identifies NFI Factors as Regulating Mitotic Exit and Late-Born Cell
   Specification*, Neuron. PMID 31128945. https://doi.org/10.1016/j.neuron.2019.04.010.

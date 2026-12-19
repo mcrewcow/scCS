@@ -111,9 +111,6 @@ Prepared example files
    * - 18, 19, 21, 22
      - ``data/practical/`` with one H5AD per case
      - Fitted AML, LARRY, chromaffin and B-cell graphs with source QC
-   * - 23, 24
-     - ``data/practical/neuroblastoma/``
-     - Balanced expression data, eligible profiles and a tumor inventory
    * - 25
      - :ref:`Clark retina H5AD <clark-retina>` under ``~/scCS-data/clark-retina/``
      - The notebook downloads and verifies the fitted object on first use

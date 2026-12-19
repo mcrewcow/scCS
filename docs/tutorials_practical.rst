@@ -37,10 +37,6 @@ you do not have the prepared files.
      - Eight recipient-library looms from
        `GSE230862 <https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE230862>`_
      - Run 22 to compare strict and early secretory endpoints.
-   * - 23–24 · Neuroblastoma
-     - Tumor expression matrices from
-       `GSE288099 <https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288099>`_
-     - Run 23 to build the expression input or start at 24 with the prepared files.
    * - 25 · Embryonic mouse retina
      - Fitted GRCm39 AnnData from six Clark libraries in
        `GSE118614 <https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE118614>`_
@@ -83,20 +79,6 @@ destinations. Where along maturation does the condition difference arise?
    tutorials/21_akkuratova_faure_pair_scorer
    tutorials/22_gse230862_pair_scorer
 
-Neuroblastoma differentiation
------------------------------
-
-Compare eight xenografts across four treatment groups. The default analysis
-uses an expression graph. An optional matched velocity analysis requires
-additional splicing data. See :doc:`neuroblastoma_data` for the distinction.
-
-.. toctree::
-   :maxdepth: 1
-
-   tutorials/23_neuroblastoma_inputs
-   tutorials/24_neuroblastoma_multi_scorer
-   neuroblastoma_data
-
 .. _clark-retina:
 
 Changing developmental competence in the embryonic retina
@@ -118,6 +100,7 @@ directory. The object includes the velocity graph for all 62,926 cells from
 (:download:`six-library manifest <../tutorials/resources/clark_retina/samples.tsv>`).
 
 .. toctree::
+   :hidden:
    :maxdepth: 1
 
    tutorials/25_clark_fetal_retina_multiscorer

@@ -9,6 +9,7 @@ Methods and interpretation
   by varying the horizon, endpoint anchors and velocity model.
 
 .. toctree::
+   :hidden:
    :maxdepth: 1
 
    tutorials/07_method_selection

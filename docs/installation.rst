@@ -48,8 +48,8 @@ guide.
 Optional dependencies
 ---------------------
 
-The :doc:`CellRank comparison <tutorials/20_cellrank_matched_comparison>` and
-:doc:`neuroblastoma BAM audit <neuroblastoma_data>` use the benchmark extra.
+The :doc:`CellRank comparison <tutorials/20_cellrank_matched_comparison>`
+requires the benchmark extra.
 Run these commands in the tutorial environment, then select the **scCS
 validation** kernel.
 

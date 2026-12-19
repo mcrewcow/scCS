@@ -45,6 +45,7 @@ or run the :doc:`pancreas and Schwann examples <tutorials_single>`.
 .. toctree::
    :maxdepth: 2
    :caption: Tutorials
+   :includehidden:
 
    Overview <tutorials>
    tutorial_inputs

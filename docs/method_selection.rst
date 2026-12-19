@@ -93,11 +93,3 @@ before unlimited mixing. See :doc:`mathematical_framework` for the complete
 derivation. The :doc:`five-state example <tutorials/07_method_selection>`
 shows how a path that leaves the selected furcation and returns changes
 the predicted probability of reaching an endpoint.
-
-Reporting requirements
-----------------------
-
-Report the velocity model, graph construction, root and fates, ordering,
-effective horizon, anchor quantile, minimum anchor count, progression scaling,
-explicit competitors, horizon sensitivity, anchor sensitivity, and anchor
-diagnostics. Do not describe DFFP as a transformed UMAP velocity vector.
