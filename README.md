@@ -346,14 +346,14 @@ asset is absent, the loaders fit the original data once and cache the result.
 | Which genes track the score? | 10–11 |
 | How does the solver scale? | 12 |
 | How does the method behave in controlled tests? | 13–17 and 20 |
-| How do observed conditions, samples or ages compare? | 18–19 and 21–25 |
+| How do observed conditions, samples or ages compare? | 18–19, 21–22 and 25 |
 
 Tutorials 03–06 explicitly simulate technical samples and a known transition
 shift. To use real biological replicates, set `STUDY_PATH` and update the
 design and furcation in the notebook. This skips the simulation.
 
 The [practical cases](docs/tutorials_practical.rst) include AML, LARRY,
-chromaffin cells, B cells and neuroblastoma. Tutorial 25 tracks embryonic
+chromaffin cells, B cells and embryonic mouse retina. Tutorial 25 tracks
 retinal progenitors across four ages. It downloads and verifies the
 [fitted retinal object](https://github.com/mcrewcow/scCS/releases/download/v1.0.1/Clark_retina_velocity_fitted.h5ad) on first use.
 Datasets stay outside the Python package.

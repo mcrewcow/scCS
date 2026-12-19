@@ -30,7 +30,13 @@ napoleon_google_docstring = False
 
 source_suffix = {".rst": "restructuredtext"}
 master_doc = "index"
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "**/.ipynb_checkpoints"]
+exclude_patterns = [
+    "_build", "Thumbs.db", ".DS_Store", "**/.ipynb_checkpoints",
+    # Retain these source notebooks and their data guide outside the published tutorials.
+    "neuroblastoma_data.rst",
+    "tutorials/23_neuroblastoma_inputs.ipynb",
+    "tutorials/24_neuroblastoma_multi_scorer.ipynb",
+]
 
 try:
     import furo  # noqa: F401

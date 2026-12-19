@@ -18,10 +18,10 @@ Changelog
 * Load unscored pancreas and Schwann inputs with the new
   :doc:`tutorial helpers <tutorial_inputs>`. Keep the optional preparation
   workflow separate from sample simulation and scCS fitting.
-* Simplify the 25 teaching notebooks. Tutorials 03–06 use an explicit
+* Simplify the teaching notebooks. Tutorials 03–06 use an explicit
   study file to bypass simulated samples and graph changes.
 * Reuse prepared practical inputs and verify the fitted retinal checkpoint
-  before analysis. Bring the neuroblastoma examples into the tutorial index.
+  before analysis.
 * Reduce memory use on large sparse graphs by encoding group labels once
   per cell when filtering transitions by condition or sample.
 
@@ -39,9 +39,6 @@ Changelog
 * Group the AML, LARRY, chromaffin, B-cell and embryonic retina studies under
   Practical cases. PairScorer examples report signed condition differences,
   endpoint contributions and defined-root coverage.
-* Compare all four neuroblastoma xenograft treatments with MultiScorer on an
-  expression-neighborhood reference and support matched velocity graphs from
-  species-verified loom inputs.
 * Add an executed :doc:`retinal MultiScorer tutorial
   <tutorials/25_clark_fetal_retina_multiscorer>` using 62,926 cells across
   E12, E14, E16 and E18. Compare three precursor populations on pooled,
