@@ -33,10 +33,13 @@ def test_portable_inputs(tmp_path, monkeypatch):
     monkeypatch.delenv("SCCS_RECOMPUTE_VELOCITY", raising=False)
     monkeypatch.setenv("SCCS_N_JOBS", "2")
     calls = []
+    expression = np.arange(120 * 3, dtype=float).reshape(120, 3)
 
     def fit(dataset, model, n_jobs):
         calls.append((dataset, model, n_jobs))
         data = _example()
+        data.X = expression.copy()
+        data.layers["Ms"] = np.full(data.shape, 2.0)
         if dataset == "schwann":
             data.obs["cell_type_new"] = data.obs["clusters"]
             data.obs["inverse_cytotrace_pseudotime"] = data.obs["latent_time"]
@@ -52,10 +55,13 @@ def test_portable_inputs(tmp_path, monkeypatch):
     (tmp_path / "tutorials").mkdir()
     monkeypatch.chdir(tmp_path / "tutorials")
     a = tut.pancreas()
-    assert "fit_t" not in a.layers
+    schwann = tut.schwann(model="deterministic")
+    for loaded in (a, schwann, tut.schwann(model="dynamical")):
+        np.testing.assert_array_equal(loaded.X, expression)
+        assert set(loaded.layers) - {None} == {"velocity", "Ms"}
     a.obs["condition"] = "test"
     assert "condition" not in tut.pancreas().obs
-    assert "cell_type_new" in tut.schwann(model="deterministic").obs
+    assert "cell_type_new" in schwann.obs
     assert len(calls) == 3
     with pytest.raises(ValueError, match="model"):
         tut.schwann(model="invalid")

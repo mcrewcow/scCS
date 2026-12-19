@@ -13,7 +13,7 @@ from scCS.tutorials import retina
 
 def test_verified_download_and_offline_reuse(tmp_path, monkeypatch):
     filename = tmp_path / "fixture.h5ad"
-    obj = ad.AnnData(np.ones((3, 2)))
+    obj = ad.AnnData(np.arange(6, dtype=float).reshape(3, 2))
     for layer in ("fit_tau", "fit_tau_", "velocity_u", "velocity", "fit_t"):
         obj.layers[layer] = np.ones(obj.shape)
     obj.obsp["T_sccs_velocity"] = np.eye(obj.n_obs)
@@ -34,7 +34,9 @@ def test_verified_download_and_offline_reuse(tmp_path, monkeypatch):
     assert retina.load(download=True).shape == (3, 2)
     compact = retina.load()
     assert compact.shape == (3, 2)
-    assert set(compact.layers) == {"velocity", "fit_t"}
+    # AnnData 0.13+ also lists X under the None key.
+    assert set(compact.layers) - {None} == {"velocity", "fit_t"}
+    np.testing.assert_array_equal(compact.X, obj.X)
     np.testing.assert_equal(compact.obsp["T_sccs_velocity"], np.eye(3))
     assert set(retina.load(compact=False).layers) == set(obj.layers)
     assert calls == [retina.FITTED_URL]

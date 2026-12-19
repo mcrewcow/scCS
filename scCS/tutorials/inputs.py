@@ -114,8 +114,9 @@ def _fit(dataset, model, n_jobs):
 
 def _working_copy(adata):
     # The loader owns this in-memory instance. The full fit remains on disk.
+    # AnnData 0.13+ exposes X as layers[None]. Deleting that key drops expression.
     for key in list(adata.layers):
-        if key not in {"velocity", "Ms"}:
+        if key not in {None, "velocity", "Ms"}:
             del adata.layers[key]
     return adata
 
