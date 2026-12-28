@@ -1,77 +1,46 @@
 Diagnostics
 ===========
 
-Ordering diagnostics
---------------------
+Why is the flux zero?
+---------------------
 
-Check finiteness, orientation, unique values, large ties, root progression, and
-agreement with independent developmental information. Visual smoothness alone is
-not validation.
+Look at ``result.selected_path_coverage``. When almost no outgoing
+probability stays in the selected cells, scCS assigns zero flux. A cell
+can still reach a fate by leaving the selected cells and returning.
+With good coverage, inspect the local velocity field for movements that
+cancel out.
 
-Horizon sensitivity
--------------------
+If an entire branch runs backward, check which end of the ordering
+represents later cells. Large ties and missing values can also obscure
+the direction of motion.
 
-Compare future-fate affinity at effective horizons 32, 64, and 128. Fate identity
-should be substantially more stable than absolute reach. Large changes in
-conditional affinity indicate that the graph has not resolved the future within
-the chosen scale.
+Why are so many affinities missing?
+-----------------------------------
 
-Anchor sensitivity
-------------------
+Below ``min_reach``, there is too little probability to compare fates.
+After fitting, ``scorer.preflight()`` distinguishes dead ends from roots
+that cannot reach a selected anchor before encountering a competing one.
+A reachable anchor can still have low probability if the path is long
+or unlikely. On large datasets, allow memory for a reversed sparse graph.
 
-Compare anchor quantiles such as 0.85, 0.90, and 0.95. Inspect per-cell affinity
-stability, not only mean entropy.
+How much do the endpoints matter?
+---------------------------------
 
-Anchor quality
---------------
+Inspect ``result.anchor_diagnostics_frame()`` to see where transitions
+from the chosen endpoint cells lead. If they often return to the root,
+try a different cutoff for the late cells and compare the results.
 
-``result.anchor_diagnostics_frame()`` reports transitions from endpoint anchors
-to the same fate, the root, other selected fates, and outside the selected path.
-A non-sink-like anchor is an interpretation warning, not an automatic failure.
-Curved or retrograde biology can make an annotated late state dynamically
-non-terminal.
-
-Selected-path coverage
-----------------------
-
-Inspect ``result.selected_path_coverage`` together with signed ordering flux.
-Zero coverage gives zero flux even when the full graph supports a return
-to the selected furcation. A zero in that case says nothing about whether
-the cell is stationary.
-
-Unresolved probability
-----------------------
-
-High unresolved probability means the selected anchors are not reached at the
-chosen effective horizon. It may reflect early cells, omitted outcomes, slow
-dynamics, poor anchors, or graph uncertainty.
-
-Velocity-model sensitivity
---------------------------
-
-When feasible, compare deterministic, stochastic, or dynamical velocity models.
-Use continuous probability divergence and progression correlation rather than
-only dominant-fate agreement, which is unstable for nearly tied probabilities.
-
-Graph structure and sensitivity
---------------------------------
-
-After fitting, ``preflight()`` counts non-anchor graph dead ends separately from
-root cells that have no path to selected anchors without crossing another
-absorbing outcome anchor. These are graph-structure checks; low discounted reach
-also depends on path length, transition probabilities and the reach threshold.
-Graph diagnostics may allocate a reversed sparse graph and should be budgeted
-separately for large inputs.
+For the :doc:`quickstart` example, vary both the horizon and anchor cutoff.
 
 .. code-block:: python
 
-   scorer.preflight(ordering_metric="pseudotime").display()
+   scorer.preflight(ordering_metric="latent_time").display()
    sensitivity = scorer.sensitivity_analysis(
        effective_horizons=[32, 64, 128],
        anchor_quantiles=[0.85, 0.90, 0.95],
    )
 
-The helper reports reach, coverage and jointly defined CFA divergence against
-the fitted result. It runs full graph solves and leaves the fitted scorer
-unchanged. Endpoints need not be strict graph sinks: inspect the numerical anchor
-transition diagnostics rather than expecting an automatic non-sink warning.
+This runs nine graph solves and keeps the original fit. Compare reach
+and the fraction of cells with defined affinity before comparing affinity
+on cells shared by both fits. The :doc:`pancreas and Schwann example
+<tutorials/09_package_decision_reproduction>` also compares velocity models.

@@ -14,48 +14,32 @@ Changelog
   input matrices or switch between pooled and blocked analyses.
 * Leave the reference scorer intact after the sensitivity sweeps in
   tutorials 01 and 02. Refresh the executed examples and API reference.
-* Clarify how multiple anchors contribute to an outcome, how zero coverage
-  affects signed flux, and which scaling measurements are available.
-  Run the Slurm example with the chosen Python environment.
+* Explain how anchors contribute to an outcome and how zero coverage
+  affects signed flux.
+* Add :ref:`timings and peak memory for 200 million synthetic cells
+  <benchmark-200m>`. The Slurm example uses the active Python environment.
 
-Changes since the 1.0.2 source tag
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1.0.2 — 2026-12-28
+------------------
 
-The following changes first appeared on the main branch after v1.0.2.
-The reference H5ADs remain attached to that release.
+The December 28 update includes changes made after the
+`v1.0.2 release <https://github.com/mcrewcow/scCS/releases/tag/v1.0.2>`_
+on December 19. Use scCS 1.0.3 for the updated notebooks.
 
-* Download verified reference fits for individual practical cases in
-  the source checkout. Keep optional rebuilding in :ref:`practical-fits`.
-* Refresh tutorials 18, 19, 21 and 22 from public inputs in the constrained
-  environment. Document cache selection, integrity checks and refitting.
-* Resolve ties at the minimum anchor cutoff by cell ID, reject ambiguous
-  replicate columns and preserve permutation results at small scales.
-* Export simulated assignments by cell ID in 03–06, explain the permutation
-  null in 05–06 and display diagnostics for invalid mixed models.
-
-1.0.2
------
-
-* Document how to use velocity estimates from scVelo, UniTVelo, RegVelo
-  and other packages with an explicit :ref:`cell-to-cell matrix <velocity-inputs>`.
-* Use the :doc:`Figure 5 decision diagram <method_selection>` to select a
-  scorer, ordering and graph appropriate for the experimental design.
-* Explain key notebook steps and fold preparation code in the rendered
-  tutorials and JupyterLab. The :ref:`retinal example <clark-retina>` now
-  links directly to the deposited checkpoint.
-* Lay out root and fate labels inside star plots, including multi-panel
-  expression plots with colorbars. Space gene labels in the downstream
-  volcano plots while keeping the same selected extremes.
-* Verify prepared core data against the packaged checksums on download.
-* Load unscored pancreas and Schwann inputs with the new
-  :doc:`tutorial helpers <tutorial_inputs>`. Keep the optional preparation
-  workflow separate from sample simulation and scCS fitting.
-* Simplify the teaching notebooks. Tutorials 03–06 use an explicit
-  study file to bypass simulated samples and graph changes.
-* Reuse prepared practical inputs and verify the fitted retinal checkpoint
-  before analysis.
-* Reduce memory use on large sparse graphs by encoding group labels once
-  per cell when filtering transitions by condition or sample.
+* Provide precomputed velocity fits for pancreas, Schwann cells, AML,
+  LARRY, chromaffin cells and B cells. The :doc:`tutorials <tutorial_inputs>`
+  download and verify each file on first use. The :ref:`retina example
+  <clark-retina>` uses the existing Clark dataset.
+* Show how to use a :ref:`transition matrix <velocity-inputs>` from
+  scVelo, UniTVelo, RegVelo or another workflow.
+* Add a :doc:`guide to choosing a scorer <method_selection>`, fold setup
+  code in the notebooks and improve label placement in star and volcano plots.
+* Resolve ties at the anchor cutoff by cell ID, reject ambiguous replicate
+  columns and preserve permutation results at small scales.
+* Let tutorials 03–06 use a study file in place of simulated samples.
+  Export simulated assignments by cell ID and explain the permutation
+  tests and mixed-model diagnostics in 05–06.
+* Reduce memory use when filtering transitions by condition or sample.
 
 1.0.1 — 2026-12-06
 ------------------

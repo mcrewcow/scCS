@@ -1,96 +1,89 @@
+.. _terminology:
+
 Metrics and semantics
 =====================
 
-The recommended graph-based method is **Discounted Future-Fate Propagation
-(DFFP)**. The public field names remain explicit, while concise terms are used
-throughout the documentation.
+.. _discounted-future-fate-propagation:
 
-Conditional Fate Affinity
--------------------------
+Discounted Future-Fate Propagation (DFFP) follows paths on the original
+RNA-velocity graph. A path ends when it reaches a selected fate anchor,
+reaches a competing anchor or stops early. The effective horizon controls
+how far paths tend to travel, in graph steps.
 
-For supervised fate probabilities :math:`p_{if}`, Conditional Fate Affinity
-(CFA) is
-
-.. math::
-
-   q_{if} = \frac{p_{if}}{\sum_g p_{ig}}.
-
-It describes fate identity conditional on reaching a supervised fate. It is
-exposed as ``future_fate_affinity`` and ``conditional_fate_affinity``.
-Only rows with reach at least ``min_reach`` have a defined distribution.
+Suppose a cell has a 20% chance of reaching a selected fate, and 90% of
+that probability goes to Beta cells. Its Beta affinity is 0.90, but its
+probability of reaching a Beta anchor is just 0.18.
 
 Discounted Fate Reach
 ---------------------
+
+**DFR** is the probability of reaching any selected fate. If :math:`p_{if}`
+is the probability that cell :math:`i` reaches fate :math:`f` first, then
 
 .. math::
 
    R_i = \sum_f p_{if}.
 
-Discounted Fate Reach (DFR) is exposed as ``future_fate_reach`` and
-``discounted_fate_reach``. It is horizon-dependent and is interpreted as
-time-bounded resolution or endpoint reach, not universal physical time.
+Use ``result.discounted_fate_reach`` or ``result.future_fate_reach``.
+
+Conditional Fate Affinity
+-------------------------
+
+**CFA** gives each fate's share of the probability that reaches the
+selected fates.
+
+.. math::
+
+   q_{if} = \frac{p_{if}}{R_i}.
+
+Use ``result.conditional_fate_affinity`` or ``result.future_fate_affinity``.
+The distribution is defined when reach is at least ``min_reach``.
 
 Future-Fate Specificity
 -----------------------
+
+**FFS** measures how concentrated the affinity is across :math:`K` fates.
+It ranges from zero for equal affinities to one when a single fate
+receives all the probability.
 
 .. math::
 
    S_i = 1 - \frac{-\sum_f q_{if}\log q_{if}}{\log K}.
 
-Future-Fate Specificity (FFS) is zero for a uniform fate distribution and one
-for a point mass.
+Use ``result.future_fate_specificity``.
 
 Resolved Commitment
 -------------------
+
+**RC** combines reach and specificity.
 
 .. math::
 
    C_i = R_i S_i.
 
-Resolved Commitment (RC) combines reach and specificity. It is exposed as
-``reach_supported_specificity`` and ``resolved_commitment``. Always report DFR
-and FFS separately alongside RC.
+A low score can mean that few paths reach the selected fates or that
+several fates have similar affinities. Look at DFR and FFS to distinguish
+these possibilities. Use ``result.resolved_commitment`` or
+``result.reach_supported_specificity``.
 
 Unresolved Future Probability
 -----------------------------
 
-Unresolved Future Probability (UFP) is the chance that geometric stopping occurs
-before any supplied selected or competing anchor is reached. It prevents
-unlimited random-walk mixing from assigning every cell to an outcome.
+**UFP** is the probability of stopping before reaching any anchor.
+Without competing outcomes it equals :math:`1-R_i`. With competitors,
+subtract their combined probability as well.
+
+Use ``result.unresolved_future_probability`` or ``result.unresolved_probability``.
 
 Signed Ordering Flux
 --------------------
 
-Signed Ordering Flux (SOF) is the expected one-step change in the supplied
-ordering, conditioned on transitions retained in the selected furcation. It is
-exposed as ``signed_progression`` and ``signed_ordering_flux``. Positive values
-are forward, negative values are retrograde, and values near zero may indicate
-stationary, mixed, turning, or loop-like motion.
+**SOF** is the expected change in ordering over one transition, conditional
+on remaining in the selected cells. Positive values indicate forward motion
+and negative values indicate backward motion. Near zero, forward and
+backward movements can cancel.
 
-Compatibility names
--------------------
-
-The established result properties remain available. In future-fate mode:
-
-.. list-table::
-   :header-rows: 1
-
-   * - Established property
-     - DFFP meaning
-   * - ``directional_affinity``
-     - Conditional Fate Affinity
-   * - ``commitment_strength``
-     - Discounted Fate Reach
-   * - ``directional_entropy``
-     - future-fate entropy
-   * - ``directional_specificity``
-     - Future-Fate Specificity
-   * - ``specific_commitment``
-     - Resolved Commitment
-   * - ``commitment_contribution``
-     - discounted selected-fate probability by fate
-   * - ``progression_velocity``
-     - Signed Ordering Flux
+Use ``result.signed_ordering_flux`` or ``result.signed_progression``.
 
 One-step selected-path coverage
 --------------------------------
@@ -115,7 +108,39 @@ Conditional summaries exclude those cells and report the number and
 fraction with defined affinity by replicate. RC is set to zero and discounted
 fate contributions retain their actual probabilities.
 
-A missing CFA carries no information about relative fate preference. Report
-DFR, UFP and defined-affinity coverage alongside it. Gene associations use
-only cells with a defined target outcome and enforce the minimum cell count
-for each replicate. See :doc:`condition_inference` for sample eligibility.
+When comparing groups, check how many cells in each replicate have
+defined affinity. A mean based on a few cells can hide a large difference
+in reach. See :doc:`condition_inference` for replicate eligibility.
+
+Display-only velocity projection
+--------------------------------
+
+The arrows, rose plots and branch profiles on the star show local motion
+in the display. DFFP uses the original transition graph, including paths
+that leave a branch and return. See :doc:`mathematical_framework` for
+the equations and :doc:`diagnostics` for examples of low coverage.
+
+Compatibility names
+-------------------
+
+Earlier versions used these property names. They still work in future-fate mode.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Established property
+     - DFFP meaning
+   * - ``directional_affinity``
+     - Conditional Fate Affinity
+   * - ``commitment_strength``
+     - Discounted Fate Reach
+   * - ``directional_entropy``
+     - future-fate entropy
+   * - ``directional_specificity``
+     - Future-Fate Specificity
+   * - ``specific_commitment``
+     - Resolved Commitment
+   * - ``commitment_contribution``
+     - discounted selected-fate probability by fate
+   * - ``progression_velocity``
+     - Signed Ordering Flux

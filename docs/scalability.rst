@@ -1,103 +1,83 @@
 Scalability
 ===========
 
-The scalability tutorial uses **single-process, in-memory, no-chunking**
-benchmarks. Each measured cell count is allocated and scored as one complete
-problem. This preserves the meaning of the benchmark and avoids presenting
-streamed partial calculations as an exact full-scale run.
+Tutorial 12 measures two costs separately. One experiment calculates
+scores from synthetic fate probabilities. The other builds a sparse
+graph and solves for three outcome probabilities.
 
-Two distinct workloads
-----------------------
+.. toctree::
+   :maxdepth: 1
 
-Cellwise DFFP metric transform
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   tutorials/12_scalability_no_chunking
 
-Once selected-fate probabilities are available, CFA, DFR, FFS, RC, and UFP are
-cellwise operations with memory proportional to ``n_cells × n_fates``. The
-notebook includes an exact ladder whose target list extends to 200 million
-cells. A target is measured only when the current machine can allocate the
-complete arrays under the configured safety fraction.
+.. _benchmark-200m:
 
-Full DFFP graph solve
-~~~~~~~~~~~~~~~~~~~~~
-
-The iterative DFFP solver stores the sparse transition graph plus at least one
-state-by-outcome probability matrix. Memory scales approximately with
-
-``number of retained edges + n_cells × n_outcomes``.
-
-The notebook benchmarks the complete sparse solve without partitioning.
-In the standard and extended profiles the status ``SKIPPED_INSUFFICIENT_MEMORY``
-means that the full graph and solver state exceed the memory budget. The
-optional exact profile raises an error if the 200-million-cell solve cannot
-run.
-
-Interpretation
---------------
-
-Measured runs, analytic memory estimates, and extrapolated times are reported in
-separate columns. A 200-million-cell claim is valid only when the row is marked
-``MEASURED`` on the stated hardware, solver, graph degree, fate count, dtype, and
-tolerance.
-
-RNA-velocity preprocessing
+200 million synthetic cells
 ---------------------------
 
-Neighbor construction, kinetic fitting, and velocity-graph estimation are
-outside the scCS scoring benchmark. They must be reported separately and should
-not be included in an scCS-only throughput claim.
+.. list-table::
+   :header-rows: 1
+   :widths: 50 25 25
 
-Plotting
---------
+   * - Workload
+     - Elapsed time
+     - Peak RSS
+   * - Generate four fate probabilities per cell and calculate scores
+     - 20.88 s
+     - 20.00 GB
+   * - Build a degree-four graph and solve for three outcomes
+     - 33 min 40.08 s
+     - 65.82 GB
 
-Plotting may subsample cells because it is a rendering operation. Scientific
-scoring, probability propagation, population summaries, and inference are not
-subsampled in the no-chunk benchmark.
+Both measurements used scCS 1.0.3 on an Intel Core Ultra 9 285HX under
+WSL2. Each workload ran once, without chunking. Peak RSS is the largest
+amount of physical memory held by the process, in decimal GB.
 
+The graph gives each transient cell a direct path to all three anchors.
+The solver converged in 11 iterations at horizon 64. A graph with longer
+paths or more neighbors can take more time and memory. These timings
+exclude RNA velocity fitting and file export.
+
+Download the :download:`measurements (CSV) <../tutorials/resources/scalability/1.0.3/measurements.csv>`.
+The :download:`first run <../tutorials/resources/scalability/1.0.3/run.json>`
+skipped the graph because of a memory check. The
+:download:`standalone graph run <../tutorials/resources/scalability/1.0.3/graph_200m.json>`
+supplies the second row.
 
 High-memory exact 200-million-cell run
 --------------------------------------
 
-The standard profile requests sizes through one million cells, subject to the
-current host memory check. Larger targets are explicitly NOT_REQUESTED. The
-extended profile requests the full size ladder. To require the exact 200-million-cell full graph solve, run with
-``SCCS_SCALABILITY_PROFILE=exact_200m``. The notebook raises an error if the
-complete allocation cannot be made. No chunked or out-of-core substitute is
-used. A degree-30 no-chunk ladder is reported separately from the degree-4
-200-million-cell performance graph.
+The standard tutorial goes up to one million cells. To request the two
+larger workloads on a high-memory machine, run the notebook from the
+repository root in the :doc:`tutorial environment <installation>`.
+
+.. code-block:: bash
+
+   SCCS_SCALABILITY_PROFILE=exact_200m python -m IPython --quick --no-banner \
+       tutorials/12_scalability_no_chunking.ipynb
+
+Allow extra memory for temporary copies. If the graph exceeds the memory
+budget, the notebook stops before writing results.
+Check that both rows in ``tutorial_outputs/scalability/status_200m.csv``
+show ``MEASURED`` for the current run and that the solver converged.
 
 Running the standalone benchmark
 --------------------------------
 
-Activate the environment containing scCS and run this small example
-from the repository root. It uses the same solver as the Slurm script.
+The standalone script runs just the graph solve. To check the installation
+on a small graph, use the following command.
 
 .. code-block:: bash
 
-   python -m benchmarks.v08.run_dffp_200m_no_chunk \
-       --cells 10000 --output smoke.json
+   python -m benchmarks.v08.run_dffp_200m_no_chunk --cells 10000 --output smoke.json
 
-For Slurm, submit from that same checkout. By default the job uses the
-active Python interpreter, requests 256 GB, and attempts a complete
-degree-four solve for 200 million cells. Set ``SCCS_PYTHON`` to an
-interpreter accessible on the compute node. To test the submission on
-a small allocation, use the following command.
+For a 200-million-cell graph, the supplied Slurm job requests 256 GB.
+Submit it from the repository root with the desired environment active.
 
 .. code-block:: bash
 
-   SCCS_PYTHON="$(command -v python)" SCCS_CELLS=10000 \
-       sbatch --mem=4G benchmarks/v08/run_dffp_200m_no_chunk.slurm
+   sbatch benchmarks/v08/run_dffp_200m_no_chunk.slurm
 
-The script writes a JSON file named for the cell count and job ID.
-Set ``SCCS_OUTPUT`` to choose another path. Check the cell count,
-convergence flag and residual before using the timing. Archive this
-record with the Git revision, machine configuration and job resources.
-A successful small run verifies the installation only.
-
-Allocation boundaries
-----------------------
-
-These numerical workloads exclude AnnData subset copies, cell-ID metadata,
-full-length score export and kinetic fitting. They do not establish an end-to-end
-biological analysis at 200M cells. The source ZIP and repository include the
-executed benchmark; PyPI distributions omit notebook media.
+Set ``SCCS_PYTHON`` to select a different interpreter, ``SCCS_CELLS`` to
+change the size or ``SCCS_OUTPUT`` to name the output JSON. Check
+``converged`` and ``residual`` in that file before using the runtime.

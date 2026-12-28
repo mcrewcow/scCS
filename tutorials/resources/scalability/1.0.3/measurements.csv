@@ -1,0 +1,3 @@
+workload,n_cells,status,source,elapsed_seconds,cells_per_second,peak_rss_gb,input_dtype,n_outcomes,degree,effective_horizon,iterations,tolerance,residual,converged,checksum,scientific_scoring_chunked
+cellwise_DFFP_metrics,200000000,MEASURED,metric_transform_results.csv,20.883066979999967,9577137.313764451,19.998404608,float32,4,,,,,,,1.1859991740000677,False
+full_DFFP_graph_solve,200000000,MEASURED,graph_200m.json,2020.0840483399998,99005.78154871805,65.816076288,float64,3,4,64,11,1e-06,9.897135311298655e-08,True,0.34693890657243004,False

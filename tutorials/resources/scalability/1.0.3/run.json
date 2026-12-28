@@ -1,0 +1,54 @@
+{
+  "action": "run",
+  "cells": 200000000,
+  "graph_degree": 4,
+  "outcomes": 3,
+  "horizon": 64,
+  "metric_fates": 4,
+  "scientific_scoring_chunked": false,
+  "hardware": {
+    "python": "3.12.13",
+    "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "logical_cpus": 24,
+    "total_memory_gb": 66.850922496,
+    "available_memory_gb_at_start": 65.368772608,
+    "scCS": "1.0.3",
+    "no_chunking": true,
+    "scalability_profile": "exact_200m"
+  },
+  "commit": "fc188aa656aa0e5e23737d98f1a058be647d4a12",
+  "source_tree": "d1994bb10c37672eee809beadb5718f9ef9d2653",
+  "changes_in_package": "",
+  "versions": {
+    "scCS": "1.0.3",
+    "numpy": "2.4.6",
+    "scipy": "1.15.3",
+    "pandas": "3.0.6"
+  },
+  "source_sha256": {
+    "scCS/tutorials/scaling.py": "cf0c2511668251c6c3760059049132a00fdc7cf2f223cfd4ce0ce12f7bc0ddda",
+    "scCS/future_fate.py": "efc9e2c2b7b6c74622b6f7b8163cd0327856183064dc226c6a98816bcbb31c6d"
+  },
+  "workloads": [
+    {
+      "n_cells": 200000000,
+      "workload": "cellwise_DFFP_metrics",
+      "estimated_gb": 17.71,
+      "available_gb": 65.368256512,
+      "launcher_guard_gb": 22.0,
+      "status": "MEASURED",
+      "elapsed_seconds": 20.883066979999967,
+      "peak_rss_gb": 19.998404608,
+      "checksum": 1.1859991740000675
+    },
+    {
+      "n_cells": 200000000,
+      "workload": "full_DFFP_graph_solve",
+      "estimated_gb": 56.000000017,
+      "available_gb": 65.3615104,
+      "launcher_guard_gb": 128.0,
+      "status": "SKIPPED_INSUFFICIENT_MEMORY"
+    }
+  ]
+}
