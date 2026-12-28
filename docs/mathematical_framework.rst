@@ -114,7 +114,13 @@ Endpoint anchors
 ----------------
 
 For each fate, scCS selects late cells within that annotated fate using the
-ordering quantile and a minimum anchor count. Anchor diagnostics report
+ordering quantile and a minimum anchor count. All cells tied at the
+quantile are retained. If too few cells qualify, scCS selects the latest
+cells up to the minimum, breaking ties by ascending string cell ID.
+Preserve unique IDs across reruns. Reloading a saved fit preserves its
+original anchors.
+
+Anchor diagnostics report
 transition mass to the same fate, root, other selected fates, and outside the
 selected path. Non-sink-like anchors are warnings for interpretation, not
 automatic failures.

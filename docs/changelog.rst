@@ -4,6 +4,12 @@ Changelog
 1.0.2
 -----
 
+* Refresh tutorials 18, 19, 21 and 22 from public inputs in the constrained
+  environment. Document cache selection, integrity checks and refitting.
+* Resolve ties at the minimum anchor cutoff by cell ID, reject ambiguous
+  replicate columns and preserve permutation results at small scales.
+* Export simulated assignments by cell ID in 03–06, explain the permutation
+  null in 05–06 and display diagnostics for invalid mixed models.
 * Document how to use velocity estimates from scVelo, UniTVelo, RegVelo
   and other packages with an explicit :ref:`cell-to-cell matrix <velocity-inputs>`.
 * Use the :doc:`Figure 5 decision diagram <method_selection>` to select a

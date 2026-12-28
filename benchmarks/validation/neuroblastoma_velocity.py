@@ -8,7 +8,6 @@ import h5py
 import numpy as np
 import pandas as pd
 import scanpy as sc
-import scvelo as scv
 from scipy import sparse
 
 import scCS
@@ -76,6 +75,8 @@ def load_counts(expression, loom_dir, mapping):
 
 
 def fit_graph(counts):
+    import scvelo as scv
+
     from .real_pair_cases import model_genes
 
     np.random.seed(19)

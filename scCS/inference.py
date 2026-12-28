@@ -46,6 +46,23 @@ def _finite_1d(values: Sequence[float], *, name: str) -> np.ndarray:
     return array
 
 
+def _permutation_values(values: np.ndarray) -> np.ndarray:
+    """Bound the data before comparing contrasts or squaring ANOVA residuals."""
+    # Remove a common offset without shifting small values far from zero.
+    # A power-of-two rescaling then preserves the significands.
+    offset = np.clip(0.0, values.min(), values.max())
+    centered = values - offset
+    _, exponent = np.frexp(np.max(np.abs(centered)))
+    return np.ldexp(centered, -exponent)
+
+
+def _contrast_cutoff(observed: float, weight_norm: float) -> float:
+    """Include roundoff ties for a contrast of means of bounded values."""
+    # The sum of absolute weights bounds the contrast on [-1, 1], even
+    # when cancellation makes the observed contrast close to zero.
+    return abs(observed) - 8 * np.finfo(float).eps * weight_norm
+
+
 def two_group_mean_difference(
     values: Sequence[float],
     labels: Sequence[object],
@@ -105,10 +122,10 @@ def two_group_permutation_test(
         )
 
     observed = two_group_mean_difference(x, g, group_a, group_b)
-    absolute_observed = abs(observed)
+    x = _permutation_values(x)
+    cutoff = _contrast_cutoff(two_group_mean_difference(x, g, group_a, group_b), 2.0)
     n_total = len(x)
     n_allocations = comb(n_total, n_b)
-    tolerance = 1e-15
 
     if n_allocations <= max_exact:
         # Equal-sized groups have a complementary allocation with the same
@@ -129,7 +146,7 @@ def two_group_permutation_test(
             b_mask = np.zeros(n_total, dtype=bool)
             b_mask[list(b_indices)] = True
             statistic = float(x[b_mask].mean() - x[~b_mask].mean())
-            exceed += abs(statistic) >= absolute_observed - tolerance
+            exceed += abs(statistic) >= cutoff
             total += 1
         pvalue = exceed / total
         return PermutationTestResult(
@@ -156,7 +173,7 @@ def two_group_permutation_test(
     for _ in range(n_permutations):
         permuted = rng.permutation(base).astype(bool)
         statistic = float(x[permuted].mean() - x[~permuted].mean())
-        exceed += abs(statistic) >= absolute_observed - tolerance
+        exceed += abs(statistic) >= cutoff
     pvalue = (exceed + 1) / (n_permutations + 1)
     return PermutationTestResult(
         effect=observed,
@@ -176,10 +193,18 @@ def one_way_f_statistic(values: Sequence[float], labels: Sequence[object]) -> fl
     g = np.asarray(labels).astype(str)
     if g.ndim != 1 or len(g) != len(x):
         raise ValueError("labels must be one-dimensional and match values.")
-    groups = [x[g == name] for name in np.unique(g)]
-    if len(groups) < 2 or any(len(group) < 2 for group in groups):
+    unique, counts = np.unique(g, return_counts=True)
+    if len(unique) < 2 or np.any(counts < 2):
         raise ValueError("Each condition must contain at least two replicates.")
+    return _one_way_f(_permutation_values(x), g, unique)
 
+
+def _one_way_f(x: np.ndarray, g: np.ndarray, unique: np.ndarray) -> float:
+    """Compute F on validated, rescaled observations."""
+    groups = [x[g == name] for name in unique]
+    # A repeated non-binary decimal can differ slightly from its own mean.
+    if all(np.all(group == group[0]) for group in groups):
+        return 0.0 if np.all(x == x[0]) else float("inf")
     grand = float(x.mean())
     ss_between = sum(
         len(group) * (float(group.mean()) - grand) ** 2 for group in groups
@@ -187,11 +212,10 @@ def one_way_f_statistic(values: Sequence[float], labels: Sequence[object]) -> fl
     ss_within = sum(float(np.sum((group - group.mean()) ** 2)) for group in groups)
     df_between = len(groups) - 1
     df_within = len(x) - len(groups)
-    if df_within <= 0:
-        raise ValueError("Not enough replicate degrees of freedom.")
-    if ss_within <= np.finfo(float).eps:
-        return float("inf") if ss_between > np.finfo(float).eps else 0.0
-    return float((ss_between / df_between) / (ss_within / df_within))
+    ms_within = ss_within / df_within
+    if ms_within == 0:
+        return float("inf")
+    return float((ss_between / df_between) / ms_within)
 
 
 def one_way_permutation_test(
@@ -216,12 +240,17 @@ def one_way_permutation_test(
     if np.any(counts < 2):
         raise ValueError("Each condition must contain at least two replicates.")
 
-    observed = one_way_f_statistic(x, g)
+    x = _permutation_values(x)
+    observed = _one_way_f(x, g, unique)
+    # Count roundoff ties without subtracting infinity from infinity.
+    # Even equal group means can leave squared errors of order eps**2.
+    tol = 32 * np.finfo(float).eps
+    cutoff = observed * (1 - tol) - tol**2
     rng = np.random.default_rng(random_state)
     exceed = 0
     for _ in range(n_permutations):
-        statistic = one_way_f_statistic(x, rng.permutation(g))
-        exceed += statistic >= observed - 1e-15
+        statistic = _one_way_f(x, rng.permutation(g), unique)
+        exceed += statistic >= cutoff
     pvalue = (exceed + 1) / (n_permutations + 1)
     return PermutationTestResult(
         effect=float("nan"),

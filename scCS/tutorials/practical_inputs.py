@@ -6,10 +6,11 @@ and original input QC. Supervised scoring is performed in the notebooks.
 
 from io import StringIO
 import json
-from importlib.metadata import version
+import logging
 from pathlib import Path
 import platform
 from tempfile import TemporaryDirectory
+import warnings
 
 import anndata as ad
 import numpy as np
@@ -17,6 +18,8 @@ import pandas as pd
 from scipy import sparse
 
 import scCS
+from ..tutorial_cache import _dependency_version
+from .inputs import _sha256
 from .validation import checkout_root
 
 _CASES = {
@@ -26,6 +29,7 @@ _CASES = {
     "bcell": ("bcell", {"WT", "CAG-sHBs"}),
 }
 _SEED = 19
+_LOGGER = logging.getLogger(__name__)
 
 
 def _blood_counts(case, data, info):
@@ -171,7 +175,69 @@ def _check_fit(adata, case):
 def environment():
     """Record the current environment separately from the original kinetic fit."""
     libs = ["scCS-py", "scanpy", "scvelo", "anndata", "numpy", "pandas", "scipy", "h5py", "numba"]
-    return {"python": platform.python_version(), "packages": {p: version(p) for p in libs}}
+    return {
+        "python": platform.python_version(),
+        "packages": {p: _dependency_version(p) for p in libs},
+    }
+
+
+def _fit_environment():
+    return dict(environment(), seed=_SEED, velocity_mode="dynamical", recover_dynamics_max_iter=20)
+
+
+def _log_fit(action, root, path, adata, digest=None):
+    if _LOGGER.isEnabledFor(logging.INFO):
+        record = adata.uns["tutorial_input"].get("fit_environment", "unknown")
+        _LOGGER.info(
+            "%s %s SHA256=%s fit_environment=%s",
+            action,
+            path.relative_to(root),
+            digest or _sha256(path),
+            " ".join(str(record).split()),
+        )
+
+
+def _check_environment(adata, path):
+    """Keep fixed graphs usable and flag changes that could affect a fresh fit."""
+    try:
+        recorded = json.loads(adata.uns["tutorial_input"].get("fit_environment"))
+    except (ValueError, TypeError):
+        recorded = None
+    if not isinstance(recorded, dict) or not isinstance(recorded.get("packages"), dict):
+        warnings.warn(f"Reusing {path} without a readable fit environment.", stacklevel=3)
+        return
+    current = _fit_environment()
+    old = {**recorded, **recorded["packages"]}
+    new = {**current, **current["packages"]}
+    changes = [
+        f"{key} {old[key]} -> {value}"
+        for key, value in new.items()
+        if key not in {"packages", "scCS-py"} and key in old and old[key] != value
+    ]
+    if changes:
+        warnings.warn(
+            f"Reusing {path} with different fit settings ({', '.join(changes)}). "
+            "A fresh fit may differ. Use refit=True to rebuild in this environment.",
+            stacklevel=3,
+        )
+
+
+def _archive_checksum(root, path):
+    """Read an optional sha256sum entry without following paths from the manifest."""
+    digests = set()
+    for manifest in (path.parent / "SHA256SUMS", root / "SHA256SUMS"):
+        if not manifest.is_file():
+            continue
+        for line in manifest.read_text(encoding="utf-8").splitlines():
+            fields = line.split(maxsplit=1)
+            if len(fields) != 2:
+                continue
+            name = Path(fields[1].removeprefix("*"))
+            if name in {path.relative_to(root), path.relative_to(manifest.parent)}:
+                digests.add(fields[0].lower())
+    if len(digests) > 1:
+        raise ValueError(f"Conflicting SHA256SUMS entries for {path}.")
+    return next(iter(digests), None)
 
 
 def load_velocity(case, *, refit=False):
@@ -179,28 +245,46 @@ def load_velocity(case, *, refit=False):
 
     Pass refit=True after changing the preprocessing recipe. Rebuilding requires
     the benchmarks directory of the source checkout and the tutorial dependencies.
-    No new scores or modifications are written to the input on subsequent loads.
+    Ordinary loads keep the fitted graph and warn on recorded environment changes.
+
+    A matching entry in SHA256SUMS beside the H5AD or at the checkout root is
+    verified before reading the archive file. For such inputs, refit=True saves
+    a separate data/practical/refits/<case>.h5ad. This takes precedence on later
+    loads until moved aside. Otherwise refit=True replaces the local case file.
     """
     if case not in _CASES:
         raise ValueError(f"Select a case from {list(_CASES)}.")
-    data = checkout_root() / "data"
+    root = checkout_root()
+    data = root / "data"
     path = data / "practical" / f"{case}.h5ad"
+    checksum = _archive_checksum(root, path)
+    local = path.parent / "refits" / path.name
+    if local.is_file() or (refit and checksum is not None):
+        path = local
+        checksum = None
+    elif checksum is not None and (not path.is_file() or _sha256(path) != checksum):
+        raise ValueError(f"Missing file or incorrect checksum for {path}. Restore it or refit.")
     if path.is_file() and not refit:
         adata = ad.read_h5ad(path)
         _check_fit(adata, case)
+        _check_environment(adata, path.relative_to(root))
+        _log_fit("Loaded practical input", root, path, adata, checksum)
         return adata
 
-    np.random.seed(_SEED)
     info = {"schema": 1, "case": case, "audit": {}}
-    info["fit_environment"] = json.dumps(
-        dict(environment(), seed=_SEED, velocity_mode="dynamical", recover_dynamics_max_iter=20),
-        indent=2,
-    )
-    if case in ("aml", "larry"):
-        adata = _blood_counts(case, data / "validation", info)
-    else:
-        adata = _geo_counts(case, data / "scored_cases", info)
-    _fit_velocity(adata, case)
+    info["fit_environment"] = json.dumps(_fit_environment(), indent=2)
+    # Third-party fitting code uses the legacy global RNG. A first run and a
+    # cache hit should leave subsequent notebook cells with the same stream.
+    state = np.random.get_state()
+    try:
+        np.random.seed(_SEED)
+        if case in ("aml", "larry"):
+            adata = _blood_counts(case, data / "validation", info)
+        else:
+            adata = _geo_counts(case, data / "scored_cases", info)
+        _fit_velocity(adata, case)
+    finally:
+        np.random.set_state(state)
     adata.uns["tutorial_input"] = info
     _check_fit(adata, case)
     path.parent.mkdir(exist_ok=True, parents=True)
@@ -208,6 +292,7 @@ def load_velocity(case, *, refit=False):
         temp = Path(tmp) / path.name
         adata.write_h5ad(temp, compression="gzip")
         temp.replace(path)
+    _log_fit("Saved practical input", root, path, adata)
     return adata
 
 

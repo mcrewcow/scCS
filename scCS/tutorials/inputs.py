@@ -7,6 +7,7 @@ The original data and the full velocity fit stay separate from the portable file
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -20,6 +21,7 @@ from .. import datasets
 from ..tutorial_cache import cache_signature, load_tutorial_cache, save_tutorial_cache
 
 READY_DIR = Path("data/scCS_ready")
+_LOGGER = logging.getLogger(__name__)
 # Fixed separately from the library version. Existing releases keep their assets.
 _RELEASE = "https://github.com/mcrewcow/scCS/releases/download/v1.0.2"
 _ASSET_SHA256 = {
@@ -52,6 +54,38 @@ def _sha256(path):
     return digest.hexdigest()
 
 
+def _log_input(action, path, adata, digest=None):
+    if _LOGGER.isEnabledFor(logging.INFO):
+        meta = adata.uns["sccs_tutorial_cache"]
+        seed = "neighbors=20260714" if meta["dataset"] == "pancreas" else "Leiden=0 if needed"
+        _LOGGER.info(
+            "%s %s SHA256=%s scCS=%s dependencies=%s graph=%s seed %s",
+            action,
+            os.path.relpath(path),
+            digest or _sha256(path),
+            meta.get("scCS"),
+            meta.get("dependencies"),
+            meta["graph"],
+            seed,
+        )
+
+
+def _data_directory():
+    """Share inputs between the checkout root and its notebook directories."""
+    here = Path.cwd()
+    for root in (here, *here.parents):
+        if (root / "scCS/__init__.py").is_file() and (root / "pyproject.toml").is_file():
+            return root / "data"
+    return here / "data"
+
+
+def _existing_or_default(relative_path):
+    """Keep reading older working-directory downloads when the shared file is absent."""
+    shared = _data_directory() / relative_path
+    legacy = Path("data") / relative_path
+    return legacy if not shared.exists() and legacy.is_file() else shared
+
+
 def _annotate_schwann(adata):
     """Keep the RegVelo neighbors and reconstruct the curated labels and ordering."""
     import scanpy as sc
@@ -79,14 +113,15 @@ def _fit(dataset, model, n_jobs):
     import scvelo as scv
 
     if dataset == "pancreas":
-        path = Path("data/Pancreas/endocrinogenesis_day15.h5ad")
+        path = _existing_or_default("Pancreas/endocrinogenesis_day15.h5ad")
         adata = scv.datasets.pancreas(file_path=str(path))
         if _sha256(path) != cache_signature(dataset)["source_sha256"]:
             raise ValueError(f"Pancreas checksum mismatch. Check {path} before refitting.")
         adata.var_names_make_unique()
         scv.pp.filter_and_normalize(adata, min_shared_counts=20)
     else:
-        adata = datasets.schwann()
+        path = _existing_or_default("schwann/adata_schwann_preprocessed.h5ad")
+        adata = datasets.schwann(file_path=path)
         adata.var_names_make_unique()
         _annotate_schwann(adata)
 
@@ -136,10 +171,15 @@ def _validate(adata, dataset, model):
     ):
         if meta.get(key) != expected[key]:
             raise ValueError(f"Unexpected {key} for the {dataset} {model} tutorial input.")
+    _validate_fields(adata, dataset, model)
+
+
+def _validate_fields(adata, dataset, model):
     graph = adata.uns.get("velocity_graph", adata.obsp.get("velocity_graph"))
     if (
         getattr(graph, "shape", None) != (adata.n_obs, adata.n_obs)
-        or "velocity" not in adata.layers
+        or adata.X is None
+        or not {"velocity", "Ms"}.issubset(adata.layers)
         or "X_umap" not in adata.obsm
         or not set(_KEYS[dataset]).issubset(adata.obs)
         or not adata.obs_names.is_unique
@@ -150,15 +190,21 @@ def _validate(adata, dataset, model):
 
 
 def _ready_directory(directory):
-    if directory is not None:
-        return Path(directory)
-    # Jupyter starts kernels beside their notebook. The optional data archive
-    # is extracted at the checkout root, alongside pyproject.toml.
-    here = Path.cwd()
-    for root in (here, *here.parents):
-        if (root / "scCS/__init__.py").is_file() and (root / "pyproject.toml").is_file():
-            return root / READY_DIR
-    return here / READY_DIR
+    return Path(directory) if directory is not None else _data_directory() / READY_DIR.name
+
+
+def _save_prepared(adata, path):
+    """Stage the compact input and its checksum before replacing either file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=path.parent) as tmp:
+        staged = Path(tmp) / path.name
+        adata.write_h5ad(staged, compression="gzip")
+        checksum = staged.with_suffix(".sha256")
+        digest = _sha256(staged)
+        checksum.write_text(f"{digest}  {path.name}\n", encoding="ascii")
+        staged.replace(path)
+        checksum.replace(path.with_suffix(".sha256"))
+    _log_input("Saved compact input", path, adata, digest)
 
 
 def _fetch_prepared(path):
@@ -199,39 +245,63 @@ def _load(dataset, model, *, ready_dir, refit, n_jobs, fetch_ready=False):
         raise ValueError(f"Choose a {dataset} model from {_MODELS[dataset]}.")
     path = _ready_directory(ready_dir) / f"{dataset}_{model}.h5ad"
     refit = refit or os.getenv("SCCS_RECOMPUTE_VELOCITY") == "1"
-    adata = None
     if not refit:
         from anndata import read_h5ad
 
-        if path.is_file():
-            checksum = path.with_suffix(".sha256")
-            if not checksum.is_file() or checksum.read_text().split()[:1] != [_sha256(path)]:
+        checksum = path.with_suffix(".sha256")
+        if path.is_file() or checksum.is_file():
+            if not path.is_file() or not checksum.is_file():
+                raise ValueError(f"Incomplete input and checksum pair for {path}. Re-extract it.")
+            digest = _sha256(path)
+            if checksum.read_text().split()[:1] != [digest]:
                 raise ValueError(f"Missing or incorrect checksum for {path}. Re-extract the input.")
             adata = read_h5ad(path)
+            action, source = "Loaded compact input", path
         else:
-            adata = load_tutorial_cache(dataset, model)
+            source = _existing_or_default(Path("scCS_cache") / path.name)
+            adata = load_tutorial_cache(dataset, model, cache_dir=os.path.relpath(source.parent))
+            action, digest = "Loaded full fit", None
             if adata is None and fetch_ready and _fetch_prepared(path):
                 adata = read_h5ad(path)
-    if adata is None:
-        jobs = int(os.getenv("SCCS_N_JOBS", "1")) if n_jobs is None else n_jobs
-        if not isinstance(jobs, int) or jobs < 1:
-            raise ValueError("n_jobs must be a positive integer.")
-        print(f"Fitting {dataset} {model} velocity. Subsequent notebooks reuse this fit.")
-        adata = _fit(dataset, model, jobs)
-        save_tutorial_cache(adata, dataset, model)
-    _validate(adata, dataset, model)
-    return _working_copy(adata)
+                action, source, digest = "Downloaded compact input", path, _ASSET_SHA256[path.name]
+        if adata is not None:
+            _validate(adata, dataset, model)
+            _log_input(action, source, adata, digest)
+            return _working_copy(adata)
+
+    jobs = int(os.getenv("SCCS_N_JOBS", "1")) if n_jobs is None else n_jobs
+    if not isinstance(jobs, int) or jobs < 1:
+        raise ValueError("n_jobs must be a positive integer.")
+    print(f"Fitting {dataset} {model} velocity. Subsequent notebooks reuse this fit.")
+    adata = _fit(dataset, model, jobs)
+    _validate_fields(adata, dataset, model)
+    cache_dir = os.path.relpath(_data_directory() / "scCS_cache")
+    saved = save_tutorial_cache(adata, dataset, model, cache_dir=cache_dir)
+    _log_input("Saved full fit", saved, adata)
+    adata = _working_copy(adata)
+    if refit:
+        # The compact pair has priority on the next ordinary load.
+        _save_prepared(adata, path)
+    return adata
 
 
 def pancreas(*, ready_dir=None, refit=False, n_jobs=None, fetch_ready=True):
     """Load the fitted endocrine pancreas, or prepare it once from scVelo.
 
     Prefer local inputs, then a verified GitHub release asset. If absent, fit
-    from source. Pass fetch_ready=False to skip checking release assets or
-    refit=True to bypass all prepared inputs. n_jobs applies only to fitting.
+    from source. Pass fetch_ready=False to skip checking release assets.
+    refit=True or SCCS_RECOMPUTE_VELOCITY=1 replaces the full fit and the
+    compact file and checksum in ready_dir, including any supplied pair.
+    The default data directory is shared across the checkout. Outside a
+    checkout it is relative to the working directory. n_jobs applies only
+    to fitting.
     """
     return _load(
-        "pancreas", "dynamical", ready_dir=ready_dir, refit=refit, n_jobs=n_jobs,
+        "pancreas",
+        "dynamical",
+        ready_dir=ready_dir,
+        refit=refit,
+        n_jobs=n_jobs,
         fetch_ready=fetch_ready,
     )
 
@@ -242,9 +312,15 @@ def schwann(model="dynamical", *, ready_dir=None, refit=False, n_jobs=None, fetc
     Like pancreas(), this returns an independent AnnData with expression,
     velocity, spliced moments, native embeddings, annotations and graph.
     Pass fetch_ready=False to skip the release asset check on a cache miss.
+    refit=True or SCCS_RECOMPUTE_VELOCITY=1 replaces this model's full fit
+    and its compact file and checksum in ready_dir, including any supplied pair.
     """
     return _load(
-        "schwann", model, ready_dir=ready_dir, refit=refit, n_jobs=n_jobs,
+        "schwann",
+        model,
+        ready_dir=ready_dir,
+        refit=refit,
+        n_jobs=n_jobs,
         fetch_ready=fetch_ready,
     )
 
@@ -257,13 +333,7 @@ def prepare_inputs(directory=None, *, refit=False, n_jobs=None):
         for model in models:
             path = directory / f"{dataset}_{model}.h5ad"
             adata = _load(dataset, model, ready_dir=directory, refit=refit, n_jobs=n_jobs)
-            if refit or os.getenv("SCCS_RECOMPUTE_VELOCITY") == "1" or not path.exists():
-                with TemporaryDirectory(dir=directory) as tmp:
-                    staged = Path(tmp) / path.name
-                    adata.write_h5ad(staged, compression="gzip")
-                    checksum = staged.with_suffix(".sha256")
-                    checksum.write_text(f"{_sha256(staged)}  {path.name}\n")
-                    staged.replace(path)
-                    checksum.replace(path.with_suffix(".sha256"))
+            if not path.exists():
+                _save_prepared(adata, path)
             print(f"{path} ({adata.n_obs:,} cells)")
             del adata

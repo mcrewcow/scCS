@@ -521,6 +521,7 @@ def test_condition_preflight_and_decomposition_plot():
     scorer.score_all_conditions(verbose=False)
     report = scorer.preflight(ordering_metric="pt")
     assert report.ok
+    assert "replicate_labels_reused" in {item.code for item in report.warnings}
     fig = scorer.plot_commitment_decomposition(
         fate="B",
         n_bootstrap=20,

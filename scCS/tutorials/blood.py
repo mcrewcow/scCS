@@ -234,7 +234,9 @@ def endpoint_check(adata, cell_table, scope_summary, ordering, root):
         chosen = candidates[values >= np.quantile(values, model["anchor_quantile"])]
         minimum = min(int(model["min_anchor_cells"]), len(candidates))
         if len(chosen) < minimum:
-            chosen = candidates[np.argsort(values, kind="stable")[-minimum:]]
+            # Independently rank by latest ordering, then ascending cell ID.
+            chosen = sorted(candidates, key=lambda i: (-float(order[i]), str(adata.obs_names[i])))
+            chosen = np.asarray(chosen[:minimum])
         assert set(adata.obs_names[chosen]) == set(model["anchor_cell_ids"][fate])
         late[chosen, j] = True
 

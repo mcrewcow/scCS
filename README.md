@@ -88,27 +88,20 @@ future-fate mode.
 
 ## Installation
 
-For a reproducible tutorial environment from a source checkout, follow the
-[installation guide](https://sccs-py.readthedocs.io/en/latest/installation.html).
-The repository includes executed notebooks; their figures are also available
-in the [tutorial documentation](https://sccs-py.readthedocs.io/en/latest/tutorials.html).
-
+For this 1.0.2 revision, start in the [source checkout](https://github.com/mcrewcow/scCS)
+beside `pyproject.toml` with Python 3.12. Install the tutorial dependencies for
+the Quick start and examples below.
 
 ```bash
-pip install scCS-py
+python -m pip install -c constraints-tutorials.txt -e ".[tutorials]"
 ```
 
-Install the optional scVelo integration to convert scVelo velocity graphs or draw scVelo stream plots.
-
-```bash
-pip install "scCS-py[velocity]"
-```
-
-For all optional analysis features:
-
-```bash
-pip install "scCS-py[all]"
-```
+For scoring a supplied transition matrix, `python -m pip install .` installs
+the core package. Choose `".[velocity]"` for scVelo or `".[all]"` for the
+additional analysis tools. An unpinned `pip install scCS-py` selects the
+latest PyPI release, which can differ from this checkout. Record the Git
+commit alongside the package version when reproducing a run. See the
+[installation guide](docs/installation.rst) for JupyterLab and CellRank.
 
 ## Velocity inputs
 
@@ -133,7 +126,9 @@ shows how to run preflight checks and fit a supplied matrix.
 
 ```python
 import scCS
+from scCS import tutorials as tut
 
+adata = tut.pancreas()
 scorer = scCS.SingleScorer(
     adata,
     root=("Ngn3 high EP", "Pre-endocrine"),
@@ -196,26 +191,42 @@ Instantaneous mode remains the API default for compatibility. The revised biolog
 
 ## Optional competing outcomes
 
-Competing outcomes are never guessed silently. Supply them as full-data Boolean
-masks or full-data indices when they are biologically justified:
+This example uses the Schwann annotations. The selected root and branches
+take precedence over the broader `assignments` labels. Only cells outside
+those populations can become competing endpoints here. Inspect the excluded
+counts and choose rules appropriate to your study.
 
 ```python
-scorer.fit(
-    scoring_mode="future_fate",
-    future_fate_options={
-        "effective_horizon": 64,
-        "competing_outcomes": {
-            "Sensory": adata.obs["assignments"].eq("Sensory").to_numpy(),
-            "Sympathetic": adata.obs["assignments"].eq("Symp").to_numpy(),
-        },
-    },
+import scCS
+from scCS import tutorials as tut
+
+schwann = tut.schwann()
+root = "Common Progenitor"
+branches = ["Gut", "Gut neuron", "ChC"]
+outside = ~schwann.obs["cell_type_new"].isin([root, *branches])
+competitors = {}
+for name, label in {"Sensory": "Sensory", "Sympathetic": "Symp"}.items():
+    matches = schwann.obs["assignments"].eq(label)
+    print(name, "excluded from competitors", int((matches & ~outside).sum()))
+    competitors[name] = (matches & outside).to_numpy(dtype=bool)
+
+schwann_scorer = scCS.SingleScorer(
+    schwann, root=root, branches=branches, obs_key="cell_type_new"
 )
+schwann_scorer.build_embedding(ordering_metric="inverse_cytotrace_pseudotime")
+schwann_scorer.fit(
+    scoring_mode="future_fate",
+    future_fate_options={"effective_horizon": 64, "competing_outcomes": competitors},
+)
+schwann_result = schwann_scorer.score()
 ```
 
 Without explicit competitors, unmodelled futures remain unresolved. This is safer
 than automatically converting large annotated groups into terminal outcomes.
 
 ## Quick start: instantaneous scoring
+
+Return to the pancreas `scorer` from the first Quick start.
 
 ```python
 scorer.build_embedding(ordering_metric="latent_time")
@@ -266,7 +277,14 @@ terminal populations behave as simple outward sinks.
 `PairScorer` and `MultiScorer` fit one pooled scientific model and perform formal
 inference on biological-replicate summaries.
 
+Use your own fitted `adata` with the Schwann annotations shown here and two
+observed conditions. Supply independent biological sample IDs in `sample_id`.
+The unscored tutorial input lacks these study columns. See
+[tutorial 04](tutorials/04_schwann_pair_scorer.ipynb) for a simulated example.
+
 ```python
+import scCS
+
 pair = scCS.PairScorer(
     adata,
     root="Common Progenitor",

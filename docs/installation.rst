@@ -4,21 +4,20 @@ Installation
 Package installation
 --------------------
 
-Install the core package to score a transition matrix you already have.
+Use the `source checkout <https://github.com/mcrewcow/scCS>`_ for the
+1.0.2 examples on these pages. Run commands beside ``pyproject.toml``.
+Record ``git rev-parse HEAD`` with the version so you can identify this
+revision. An unpinned PyPI install may select a different release.
 
-.. code-block:: bash
-
-   python -m pip install scCS-py
-
-Use ``python -m pip install "scCS-py[velocity]"`` for scVelo integration.
-The ``all`` extra also installs gene association and enrichment dependencies.
-To run the notebooks, install the source checkout as described below.
+For the :doc:`quickstart`, install the tutorial environment below.
+For the scoring API alone, install the checkout with
+``python -m pip install .``. For scVelo integration use
+``python -m pip install ".[velocity]"``. The ``all`` extra also installs
+gene association and enrichment dependencies.
 
 Tutorial environment
 -----------------------
 
-Open a terminal in the `scCS source checkout
-<https://github.com/mcrewcow/scCS>`_ beside ``pyproject.toml``.
 Create the Python 3.12 environment and launch JupyterLab.
 
 .. code-block:: bash
@@ -58,8 +57,25 @@ validation** kernel.
    python -m pip install -c constraints-tutorials.txt -e ".[tutorials,benchmarks]"
    python -m ipykernel install --user --name sccs-validation --display-name "scCS validation"
 
-For tests and documentation, install the development extra from the checkout.
+Development and verification
+----------------------------
+
+The development extra supports tests and documentation. Tests that need
+missing optional dependencies skip automatically. Install Pandoc for the
+documentation build. The CI tests use ``.[dev,all]``.
 
 .. code-block:: bash
 
    python -m pip install -e ".[dev]"
+   python -m pytest
+
+For the full tutorial and benchmark test suite, start in a fresh Python
+3.12 environment. The constraints pin the main scientific libraries.
+Keep a complete environment record with your results.
+
+.. code-block:: bash
+
+   python -m pip install -c constraints-tutorials.txt -e ".[dev,tutorials,benchmarks]"
+   python -m pip check
+   python -m pip freeze > environment-used.txt
+   python -m pytest

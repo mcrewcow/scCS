@@ -361,11 +361,11 @@ def condition_preflight(
             _append(
                 diagnostics,
                 "replicate_labels_reused",
-                "info",
+                "warning",
                 (
-                    "Some raw replicate labels occur in multiple conditions. They are "
-                    "condition-qualified and treated as independent groups; use distinct "
-                    "biological identifiers if this reuse is accidental."
+                    "Replicate labels recur across conditions. scCS treats each condition "
+                    "and label combination as independent. Check biological IDs before "
+                    "testing. Paired or repeated samples require a different analysis."
                 ),
                 shared[:10],
             )

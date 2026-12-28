@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from itertools import combinations
+from itertools import combinations, permutations
 from typing import Dict, Mapping, Optional, Sequence
 import warnings
 
@@ -35,6 +35,27 @@ _metric_label = metric_label
 
 def _safe_name(value: object) -> str:
     return str(value).replace("::", "__")
+
+
+def _validate_replicate_columns(fates: Sequence[str]) -> None:
+    """Reject distinct outcomes that would overwrite the same replicate column."""
+    if not any(":" in fate for fate in fates):
+        return
+    seen = {}
+
+    def register(column, names):
+        if column in seen:
+            raise ValueError(
+                f"Fate names {seen[column]!r} and {names!r} collide in replicate "
+                f"column {column!r}. Rename a fate to make the columns distinct."
+            )
+        seen[column] = names
+
+    for fate in fates:
+        register(_outcome_column("directional_affinity", fate=fate), fate)
+    # A trailing or leading colon can also make the pair separator ambiguous.
+    for pair in permutations(fates, 2):
+        register(_outcome_column("pairwise_log_commitment_ratio", fate_pair=pair), pair)
 
 
 def _outcome_column(
@@ -276,6 +297,8 @@ class ConditionScorer:
         self.furcation = self._scorer.furcation
         self.root = self._scorer.root
         self.branches = list(self._scorer.branches)
+        if replicate_obs_key is not None:
+            _validate_replicate_columns(self.branches)
         self.obs_key = self._scorer.obs_key
         self._condition_results: Optional[Dict[str, ConditionCommitmentResult]] = None
         self.transition_scope = "pooled"
