@@ -133,6 +133,8 @@ def test_summary(table):
         "ci_upper",
         "pvalue",
         "pvalue_adj",
+        "valid_fit",
+        "failure_reason",
         "n_replicates_a",
         "n_replicates_b",
         "n_replicates_included",

@@ -39,3 +39,15 @@ def test_schwann_loader_detects_unexpected_input_bytes(tmp_path):
         datasets.schwann(path)
     assert datasets.schwann(path, verify_checksum=False).shape == a.shape
     assert len(datasets.SCHWANN_SHA256) == hashlib.sha256().digest_size * 2
+
+
+def test_mixed_model_summary_keeps_failure_diagnostics():
+    import pandas as pd
+    from scCS import tutorials as tut
+
+    table = pd.DataFrame(
+        {"pvalue": [np.nan], "valid_fit": [False], "failure_reason": ["singular covariance"]}
+    )
+    pd.testing.assert_frame_equal(tut.test_summary(table), table)
+    pair = table[["pvalue"]]
+    pd.testing.assert_frame_equal(tut.test_summary(pair), pair)

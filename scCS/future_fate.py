@@ -199,7 +199,11 @@ def choose_endpoint_anchors(
     min_cells: int = 10,
     ordering_values: Optional[Sequence[float]] = None,
 ) -> np.ndarray:
-    """Choose late anchors independently within each annotated terminal fate."""
+    """Choose late anchors independently within each annotated terminal fate.
+
+    Keep all cells at or above the quantile. If the minimum requires more
+    cells, take the latest ones, breaking ties by ascending string cell ID.
+    """
     if not 0.0 < quantile < 1.0:
         raise ValueError("anchor_quantile must lie strictly between 0 and 1.")
     if (
@@ -233,8 +237,9 @@ def choose_endpoint_anchors(
         chosen = candidates[values[candidates] >= threshold]
         target = min(int(min_cells), int(candidates.size))
         if chosen.size < target:
-            order = np.argsort(values[candidates], kind="mergesort")
-            chosen = candidates[order[-target:]]
+            cell_ids = np.asarray(embedding.selected_cell_ids)[candidates].astype(str)
+            order = np.lexsort((cell_ids, -values[candidates]))
+            chosen = candidates[order[:target]]
         anchors[chosen, fate_index] = True
     return anchors
 

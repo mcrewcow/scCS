@@ -1,0 +1,213 @@
+{
+  "source_checksums": {
+    "Pollyea_merged.loom": "md5:00a4646536502f76e7c6f4ad399bb896",
+    "aml_metadata.tsv.gz": "sha256:f13f7e17a3cc3c2290048f75cef371a6005427fec0a56bae9c6ffc7b40d17523",
+    "larry_invitro_adata_sub_raw.h5ad": "md5:d618305c0ee0e41570b1147e63df332a",
+    "pair_case_checksums.json": "sha256:b6456c7d7a4aa46af5defa014e7264fd11445efa5237d128f45d1a629a1ddf35"
+  },
+  "cases": {
+    "aml": {
+      "cells": 1186,
+      "ordered_cell_ids_sha256": "02fe877b620c1eea1f906d81226a43b8f14ea9a6fd3eeb125306f089e1d00bbd",
+      "transition_fingerprint": "487d0ca0e7536075ee5cab43ef8db8ab49778090e76b301571e4179258a0adcb",
+      "conditions": {
+        "day0": {
+          "roots": 654,
+          "defined_roots": 22,
+          "ordered_root_ids_sha256": "86cb8007ed00f127a7956a01e21da8064552a4bd670c3cd1f6df81382a0b7a07",
+          "defined_root_ids_sha256": "80418a5b501b9e3f530612d47b1b1b6869944ad252a0f8b0ef666f419d59ca97",
+          "anchor_counts": {
+            "Erythroid": 6,
+            "Monocytic": 21
+          },
+          "anchor_ids_sha256": {
+            "Erythroid": "78aab0e9c12d57ddee30cf968a4e1ea0d81c3494063963b2fd644326884b0002",
+            "Monocytic": "e94419f7df6be84fc8c321268c3a6f20c860d086ccabde30aee98215e04f5289"
+          },
+          "mean_DFR": 0.019721997561422788,
+          "mean_defined_CFA": {
+            "Monocytic": 1.0,
+            "Erythroid": 0.0
+          }
+        },
+        "day2": {
+          "roots": 146,
+          "defined_roots": 2,
+          "ordered_root_ids_sha256": "f7a8a12585c1ace3ccdddb44492673b6bb3ed9d32c8755b37f16d9f22c21904e",
+          "defined_root_ids_sha256": "85f067dfafd971e5f82c238b36f173325ead0d22a937a7554a0ea023f9cb784c",
+          "anchor_counts": {
+            "Erythroid": 0,
+            "Monocytic": 11
+          },
+          "anchor_ids_sha256": {
+            "Erythroid": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Monocytic": "32cf2cd203ab07ea590d229f149990b314afb2a04939aa8281ed1c50f293fef9"
+          },
+          "mean_DFR": 0.010894977332062974,
+          "mean_defined_CFA": {
+            "Monocytic": 1.0,
+            "Erythroid": 0.0
+          }
+        }
+      }
+    },
+    "larry": {
+      "cells": 2083,
+      "ordered_cell_ids_sha256": "84f70d69420f50a44032acd5d3d23ebe4325bcae17adb4b00d480ac9a14002e6",
+      "transition_fingerprint": "b0b9c406d0d8569d699e5c2ccc68b2ce6c58ab3f824393ca0ff4420b596dd00c",
+      "conditions": {
+        "day2": {
+          "roots": 600,
+          "defined_roots": 600,
+          "ordered_root_ids_sha256": "e85ae66fdc6ebe4cb8f10713497d91ae6ddaf9246b1e58e1a501370ffad1df73",
+          "defined_root_ids_sha256": "e85ae66fdc6ebe4cb8f10713497d91ae6ddaf9246b1e58e1a501370ffad1df73",
+          "anchor_counts": {
+            "Monocytic": 0,
+            "Neutrophil": 0
+          },
+          "anchor_ids_sha256": {
+            "Monocytic": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "Neutrophil": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "mean_DFR": 0.1094196499099047,
+          "mean_defined_CFA": {
+            "Monocytic": 0.5725240124710238,
+            "Neutrophil": 0.4274759875289762
+          }
+        },
+        "day4": {
+          "roots": 600,
+          "defined_roots": 600,
+          "ordered_root_ids_sha256": "e4cc6f681114e874e3416697a20dbbe9b95aa1c7d4de82203c015829a7ebb8fc",
+          "defined_root_ids_sha256": "e4cc6f681114e874e3416697a20dbbe9b95aa1c7d4de82203c015829a7ebb8fc",
+          "anchor_counts": {
+            "Monocytic": 39,
+            "Neutrophil": 13
+          },
+          "anchor_ids_sha256": {
+            "Monocytic": "7cb182f17bb2d15dc443c43144295fe27cb14387de31f391db7149e7888dbfc2",
+            "Neutrophil": "fe49e91c82e1bd8d4a423eb44d5fc452fa9775524f680c6131daf365cbda6feb"
+          },
+          "mean_DFR": 0.12330325505212822,
+          "mean_defined_CFA": {
+            "Monocytic": 0.583166647480043,
+            "Neutrophil": 0.41683335251995707
+          }
+        }
+      }
+    },
+    "chromaffin": {
+      "cells": 862,
+      "ordered_cell_ids_sha256": "43544a08b97a4741a60bf793a1a7d5160aff03cfb4b512c56c2840884b34318a",
+      "transition_fingerprint": "98f37425aaa8dda17419d3030e3e55711c4bf3a92b84933fa7fd52c70f43b0fd",
+      "conditions": {
+        "E12.5-E14.5": {
+          "roots": 226,
+          "defined_roots": 226,
+          "ordered_root_ids_sha256": "4b072ad2cae819ec3163d1aec17d39bc9e96ee8ad54f6e2e8fd1cc287f0d4737",
+          "defined_root_ids_sha256": "4b072ad2cae819ec3163d1aec17d39bc9e96ee8ad54f6e2e8fd1cc287f0d4737",
+          "anchor_counts": {
+            "ChC 2": 11,
+            "ChC 3": 0
+          },
+          "anchor_ids_sha256": {
+            "ChC 2": "6ef070a14039b1ca45fc4be0cb6321c9d579f4f6c8d983ea2bca5d41a099831b",
+            "ChC 3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "mean_DFR": 0.5450539151546808,
+          "mean_defined_CFA": {
+            "ChC 2": 0.6824886331084532,
+            "ChC 3": 0.3175113668915468
+          }
+        },
+        "E16.5": {
+          "roots": 34,
+          "defined_roots": 34,
+          "ordered_root_ids_sha256": "640d203878633e71395a2f1808edbf5a4d0127df0510d102b44da379c41ba55b",
+          "defined_root_ids_sha256": "640d203878633e71395a2f1808edbf5a4d0127df0510d102b44da379c41ba55b",
+          "anchor_counts": {
+            "ChC 2": 0,
+            "ChC 3": 7
+          },
+          "anchor_ids_sha256": {
+            "ChC 2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ChC 3": "89922ab4f52cdba55f34914c77f0d3c17a0466f758339cb7a0cba7328dc27234"
+          },
+          "mean_DFR": 0.4779224101070657,
+          "mean_defined_CFA": {
+            "ChC 2": 0.6620723892454742,
+            "ChC 3": 0.33792761075452593
+          }
+        }
+      }
+    },
+    "bcell": {
+      "cells": 4159,
+      "ordered_cell_ids_sha256": "c351946fd129af1e75ed8e82f97691479193f3af2ae485d5e1a023da1a301c84",
+      "transition_fingerprint": "ee49409bf81a2a68c1ef0bd2f39e2481cac8abde527d4e18af743903eeafff93",
+      "conditions": {
+        "CAG-sHBs": {
+          "roots": 600,
+          "defined_roots": 151,
+          "ordered_root_ids_sha256": "502d4bf306f8e7a5d8dc081f1439d3aedc7fc62d8a12cd90906e5103adc65b3e",
+          "defined_root_ids_sha256": "f57e578b2c5d384c31413fa6249013964dd15358d3e899ecb081f90cde6d08ec",
+          "anchor_counts": {
+            "Plasma-like": 12,
+            "Pre-plasma-like": 0
+          },
+          "anchor_ids_sha256": {
+            "Plasma-like": "29026c23485fb476e4a4d99e05451a698d3808f7f82c206bab0b236acb22df86",
+            "Pre-plasma-like": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "mean_DFR": 0.0007730950552118994,
+          "mean_defined_CFA": {
+            "Plasma-like": 0.0042222848978253425,
+            "Pre-plasma-like": 0.9957777151021746
+          }
+        },
+        "WT": {
+          "roots": 600,
+          "defined_roots": 587,
+          "ordered_root_ids_sha256": "af8671e379bb303ca3a679cb573b006acd84574e05f0016a04ef5afb970942ad",
+          "defined_root_ids_sha256": "7871d8ee8e82d9133fba0e99397a41ea07ddb158e6ade14f62590a4ddf537d8a",
+          "anchor_counts": {
+            "Plasma-like": 68,
+            "Pre-plasma-like": 16
+          },
+          "anchor_ids_sha256": {
+            "Plasma-like": "59a74a42ad91712a8e4d986edb3d2369d6ec1edd7a3b97d6f07cf6a7b7272e7f",
+            "Pre-plasma-like": "a61e1ec87d1dfe637597e547e86eee39a3590c386a96d2130a46e943cb2987d6"
+          },
+          "mean_DFR": 0.018185301425890386,
+          "mean_defined_CFA": {
+            "Plasma-like": 0.009157442422747485,
+            "Pre-plasma-like": 0.9908425575772526
+          }
+        }
+      }
+    }
+  },
+  "fit_environment": {
+    "python": "3.12.16",
+    "packages": {
+      "scCS-py": "1.0.2",
+      "scanpy": "1.11.5",
+      "scvelo": "0.3.4",
+      "anndata": "0.11.4",
+      "numpy": "1.26.4",
+      "pandas": "2.3.3",
+      "scipy": "1.15.3",
+      "h5py": "3.16.0",
+      "numba": "0.68.1"
+    },
+    "seed": 19,
+    "velocity_mode": "dynamical",
+    "recover_dynamics_max_iter": 20
+  },
+  "scoring": {
+    "effective_horizon": 64,
+    "anchor_quantile": 0.9,
+    "min_anchor_cells": 3,
+    "min_reach": 1e-06
+  }
+}

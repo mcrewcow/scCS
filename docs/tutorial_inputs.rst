@@ -130,8 +130,10 @@ fresh copy, so a previous simulation or exported result cannot leak into a
 new analysis.
 
 Without a prepared file, the loader reuses a matching full fit under
-``data/scCS_cache/`` in the current working directory. If neither input is
-available, it checks the scCS v1.0.2 GitHub release for the requested H5AD.
+``data/scCS_cache/``. Within a checkout, the root and notebook folders
+share this directory and the source downloads. The loader also checks for
+older working-directory cache files if the shared file is absent. If both
+inputs are missing, it checks the scCS v1.0.2 GitHub release for the H5AD.
 A downloaded fit must match the SHA-256 digest in the package before the
 loader saves it under ``data/scCS_ready/``. If the asset is absent (HTTP 404),
 the loader downloads the original data, verifies the source checksum and
@@ -159,9 +161,71 @@ time the notebook loads its data. Unset it to resume reusing fits.
 
 The command fills missing files and keeps valid inputs. Use ``--refit``
 to replace all three from the original sources. In a notebook,
-``tut.pancreas(refit=True, n_jobs=4)`` refreshes the full local cache for
-that model only. A later ordinary call still prefers a prepared object.
-``tut.schwann(model="deterministic")`` selects the alternative Schwann fit.
+``tut.pancreas(refit=True, n_jobs=4)`` replaces both the full fit and the
+compact H5AD and checksum for that model. The next ordinary load therefore
+uses the refreshed graph. Preserve a copy of a reference pair before
+refitting or supply a separate ``ready_dir``. The same rule applies to
+``SCCS_RECOMPUTE_VELOCITY=1``. Use ``tut.schwann(model="deterministic")``
+to select the alternative Schwann fit.
+
+Reproducing the four practical comparisons
+------------------------------------------
+
+The saved results for tutorials 18, 19, 21 and 22 use fresh public fits
+from the Python 3.12 tutorial environment on Linux. The datasets are
+``aml``, ``larry``, ``chromaffin`` and ``bcell`` respectively. Run from a
+clean checkout to reproduce this route. The first run downloads source
+files, fits velocity with seed 19 and saves ``data/practical/<case>.h5ad``.
+Allow several GB of disk space. Subsequent runs reuse the fit. A pre-existing
+archive can contain a different graph even for identical cell IDs.
+
+For a repeat fit using the same scientific stack, set the following before
+launching JupyterLab. These settings limit parallel numerical work.
+
+.. code-block:: bash
+
+   export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+   export NUMBA_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 BLIS_NUM_THREADS=1
+   jupyter lab tutorials/
+
+To rebuild one case in an existing checkout, run the following once.
+Use ``logging`` before a load to see the selected file, digest and fit
+settings for practical and core inputs.
+
+.. code-block:: python
+
+   import logging
+   from scCS.tutorials import practical_inputs
+
+   logging.basicConfig(level=logging.INFO)
+   adata = practical_inputs.load_velocity("aml", refit=True)
+   print(adata.uns["tutorial_input"]["fit_environment"])
+
+A matching ``SHA256SUMS`` entry in the checkout root or beside a practical
+H5AD is checked before reuse. In that case, an explicit refit preserves the
+archive and writes ``data/practical/refits/<case>.h5ad``. That copy takes
+precedence until you move it aside. Otherwise a refit replaces the local
+case file. The loader warns about changes in recorded fitting dependencies.
+Keep the fit environment and the scoring environment with the results.
+
+After running all four notebooks, check the exported results against the
+1.0.2 reference from the checkout root.
+
+.. code-block:: bash
+
+   python -m benchmarks.validation.check_practical
+
+The offline check reads the scored H5ADs. It compares ordered cell IDs,
+root eligibility, anchor identities, settings and fit versions against
+``benchmarks/validation/practical_reference.json``. It checks probability
+mass and condition means for DFR and defined CFA with absolute tolerance
+10⁻⁹. It reports a changed transition graph separately. A version mismatch
+can flag a different build even if the means agree.
+
+An independent LARRY fit on another host retained 610 velocity genes
+instead of the 609 in this reference. Mean DFR on days 2 and 4 was 0.126
+and 0.140 in that run and 0.109 and 0.123 in this one. Record the fitted
+graph and keep the exact input H5AD for comparisons across machines.
 
 What preparation does
 ---------------------
@@ -195,8 +259,11 @@ The exact calculation is in ``scCS/tutorials/demo.py``.
 The returned graph is stored under ``adata.obsp["sccs_demo_transition"]``.
 The original velocity graph remains available. The audit under
 ``adata.uns["sccs_demo"]`` identifies synthetic labels and records the seed,
-target, shifts and row-sum error. Synthetic replicates cannot establish
-biological significance.
+target, shifts and row-sum error. Reuse the original row order for a seeded
+rerun. Each simulated example exports ``simulated_assignments.csv`` with
+the cell ID, condition and technical sample. To compare runs, align by ID
+and check these labels before comparing scores. Synthetic replicates cannot
+establish biological significance.
 
 For an observed comparison, set ``STUDY_PATH`` to your own fitted H5AD, restart
 the kernel and run from the top. Set the annotation, ordering, root, fates,

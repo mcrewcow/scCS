@@ -33,8 +33,20 @@ neighbors. The selected scope must be reported.
 Design scope
 ------------
 
-Independent-group designs are supported. Paired and repeated-measure designs are
-not silently approximated.
+Use independent biological replicates. Preflight warns if a replicate
+label occurs in multiple conditions. Each condition and label combination
+counts as a separate unit. Check the actual sample identities before
+testing. Paired or repeated-measure designs require a different analysis.
+
+Choose distinct fate names that produce distinct replicate columns.
+For example, ``a::b`` and ``a__b`` would both encode as ``a__b``.
+Replicate-aware scorers reject ambiguous names before aggregation.
+
+In tutorials 05 and 06, the planned contrast weights (−1, 0, +1) estimate
+high minus control. The permutation test exchanges labels across **all
+three groups**, including low. If the low group may differ under the null,
+use the high versus control pairwise test with the appropriate multiplicity
+adjustment. The contrast alone cannot establish a monotonic trend.
 
 Undefined outcomes and coverage
 -------------------------------

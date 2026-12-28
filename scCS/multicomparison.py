@@ -13,6 +13,8 @@ from .condition import (
     ConditionScorer,
 )
 from .inference import (
+    _contrast_cutoff,
+    _permutation_values,
     holm_adjust,
     one_way_permutation_test,
     two_group_permutation_test,
@@ -225,6 +227,7 @@ class MultiScorer(ConditionScorer):
             raise ValueError("weights must specify every condition exactly once.")
         if not np.isclose(sum(normalized.values()), 0.0, atol=1e-12):
             raise ValueError("Contrast weights must sum to zero.")
+        weight_norm = sum(abs(weight) for weight in normalized.values())
         if n_permutations < 1:
             raise ValueError("n_permutations must be positive.")
 
@@ -242,19 +245,21 @@ class MultiScorer(ConditionScorer):
             labels = subset["condition"].to_numpy(str)
             values = subset[column].to_numpy(dtype=float)
 
-            def statistic(group_labels: np.ndarray) -> float:
+            def statistic(group_labels: np.ndarray, x: np.ndarray) -> float:
                 return float(
                     sum(
-                        normalized[condition] * values[group_labels == condition].mean()
+                        normalized[condition] * x[group_labels == condition].mean()
                         for condition in self.conditions
                     )
                 )
 
-            observed = statistic(labels)
+            observed = statistic(labels, values)
+            scaled = _permutation_values(values)
+            cutoff = _contrast_cutoff(statistic(labels, scaled), weight_norm)
             exceed = 0
             for _ in range(n_permutations):
                 permuted = rng.permutation(labels)
-                exceed += abs(statistic(permuted)) >= abs(observed) - 1e-15
+                exceed += abs(statistic(permuted, scaled)) >= cutoff
             pvalue = (exceed + 1) / (n_permutations + 1)
             rows.append(
                 {

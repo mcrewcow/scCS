@@ -1,5 +1,10 @@
 """Regression checks for the practical examples, using tiny offline fixtures."""
 
+import hashlib
+import json
+import logging
+import warnings
+
 import anndata as ad
 import numpy as np
 import pandas as pd
@@ -9,8 +14,10 @@ from scipy import sparse
 from scCS.tutorials import blood, neuroblastoma, practical, practical_inputs
 
 
-def test_load_or_build_unscored_input(tmp_path, monkeypatch):
+@pytest.fixture
+def aml_fits(tmp_path, monkeypatch):
     calls = []
+    versions = {"scCS-py": "1.0.1", "scanpy": "1.11.5", "numpy": "1.26.4"}
 
     def counts(case, data, info):
         calls.append(case)
@@ -22,31 +29,104 @@ def test_load_or_build_unscored_input(tmp_path, monkeypatch):
         )
 
     def fit(a, case):
+        np.random.random()
         a.var["velocity_genes"] = True
-        a.layers["velocity"] = np.ones(a.shape)
+        a.layers["velocity"] = np.full(a.shape, float(len(calls)))
         a.obsp["T_velocity"] = sparse.eye(2, format="csr")
 
     monkeypatch.setattr(practical_inputs, "checkout_root", lambda: tmp_path)
-    monkeypatch.setattr(practical_inputs, "environment", dict)
+    monkeypatch.setattr(practical_inputs, "environment", lambda: {"packages": versions})
     monkeypatch.setattr(practical_inputs, "_blood_counts", counts)
     monkeypatch.setattr(practical_inputs, "_fit_velocity", fit)
+    return calls, versions
+
+
+def test_load_or_build_unscored_input(aml_fits):
+    calls, _ = aml_fits
+    a = practical_inputs.load_velocity("aml")
+    a.obs["sccs_score"] = 0
+    b = practical_inputs.load_velocity("aml")
+    assert calls == ["aml"] and "sccs_score" not in b.obs
+    _, qc = practical_inputs.input_tables(b)
+    assert qc["count_audit"].cells.tolist() == [2]
+    with pytest.raises(ValueError, match="larry"):
+        practical_inputs._check_fit(b, "larry")
+    b.obsp["T_velocity"].data[0] = -1
+    with pytest.raises(ValueError, match="finite nonnegative"):
+        practical_inputs._check_fit(b, "aml")
+    practical_inputs.load_velocity("aml", refit=True)
+    assert calls == ["aml", "aml"]
+
+
+def test_practical_fit_preserves_random_stream_on_success_and_failure(aml_fits, monkeypatch):
+    def failure(*args):
+        np.random.random()
+        raise RuntimeError("Fitting failed")
+
     state = np.random.get_state()
     try:
-        a = practical_inputs.load_velocity("aml")
-        a.obs["sccs_score"] = 0
-        b = practical_inputs.load_velocity("aml")
-        assert list(calls) == ["aml"] and "sccs_score" not in b.obs
-        _, qc = practical_inputs.input_tables(b)
-        assert qc["count_audit"].cells.tolist() == [2]
-        with pytest.raises(ValueError, match="larry"):
-            practical_inputs._check_fit(b, "larry")
-        b.obsp["T_velocity"].data[0] = -1
-        with pytest.raises(ValueError, match="finite nonnegative"):
-            practical_inputs._check_fit(b, "aml")
-        practical_inputs.load_velocity("aml", refit=True)
-        assert list(calls) == ["aml", "aml"]
+        np.random.seed(73)
+        expected = np.random.RandomState(73)
+        practical_inputs.load_velocity("aml")
+        assert np.random.random() == expected.random()
+        monkeypatch.setattr(practical_inputs, "_fit_velocity", failure)
+        with pytest.raises(RuntimeError, match="Fitting failed"):
+            practical_inputs.load_velocity("aml", refit=True)
+        assert np.random.random() == expected.random()
+        np.testing.assert_array_equal(practical_inputs.load_velocity("aml").layers["velocity"], 1)
     finally:
         np.random.set_state(state)
+
+
+def test_practical_fit_versions_warn_and_preserve_original(aml_fits, tmp_path, caplog):
+    calls, versions = aml_fits
+    caplog.set_level(logging.INFO, logger=practical_inputs.__name__)
+    practical_inputs.load_velocity("aml")
+    path = tmp_path / "data/practical/aml.h5ad"
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert "Saved practical input" in caplog.text and digest in caplog.text
+    versions["scCS-py"] = "1.0.2"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        practical_inputs.load_velocity("aml")
+    versions["scanpy"] = "1.12.6"
+    caplog.clear()
+    with pytest.warns(UserWarning, match="scanpy 1.11.5 -> 1.12.6"):
+        a = practical_inputs.load_velocity("aml")
+    assert calls == ["aml"] and digest == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert "Loaded practical input" in caplog.text and digest in caplog.text
+    assert '"seed": 19' in caplog.text and str(tmp_path) not in caplog.text
+    original = json.loads(a.uns["tutorial_input"]["fit_environment"])
+    assert original["packages"]["scanpy"] == "1.11.5"
+
+
+@pytest.mark.parametrize(
+    "location,name",
+    [
+        ("data/practical", "aml.h5ad"),
+        ("data/practical", "*data/practical/aml.h5ad"),
+        (".", "./data/practical/aml.h5ad"),
+    ],
+)
+def test_practical_archive_is_verified_and_preserved_on_refit(aml_fits, tmp_path, location, name):
+    calls, _ = aml_fits
+    practical_inputs.load_velocity("aml")
+    path = tmp_path / "data/practical/aml.h5ad"
+    contents = path.read_bytes()
+    manifest = tmp_path / location / "SHA256SUMS"
+    record = f"{hashlib.sha256(contents).hexdigest()}  {name}\n"
+    manifest.write_text(record)
+    practical_inputs.load_velocity("aml")
+    path.write_bytes(b"truncated")
+    with pytest.raises(ValueError, match="checksum"):
+        practical_inputs.load_velocity("aml")
+    assert calls == ["aml"] and path.read_bytes() == b"truncated"
+    path.write_bytes(contents)
+    practical_inputs.load_velocity("aml", refit=True)
+    assert path.read_bytes() == contents and manifest.read_text() == record
+    assert (path.parent / "refits/aml.h5ad").is_file()
+    np.testing.assert_array_equal(practical_inputs.load_velocity("aml").layers["velocity"], 2)
+    assert calls == ["aml", "aml"]
 
 
 def test_cell_contrast_and_equal_library_contrast_have_different_estimands():
