@@ -371,7 +371,12 @@ shift. To use real biological replicates, set `STUDY_PATH` and update the
 design and furcation in the notebook. This skips the simulation.
 
 The [practical cases](docs/tutorials_practical.rst) include AML, LARRY,
-chromaffin cells, B cells and embryonic mouse retina. Tutorial 25 tracks
+chromaffin cells, B cells and embryonic mouse retina. Tutorials 18, 19,
+21 and 22 each download one verified reference fit from the v1.0.2
+release. See the [input guide](docs/tutorial_inputs.rst) for offline use,
+source credits and optional rebuilding. Use the current checkout for
+these examples. The original tag predates the download helper.
+Tutorial 25 tracks
 retinal progenitors across four ages. It downloads and verifies the
 [fitted retinal object](https://github.com/mcrewcow/scCS/releases/download/v1.0.1/Clark_retina_velocity_fitted.h5ad) on first use.
 Datasets stay outside the Python package.

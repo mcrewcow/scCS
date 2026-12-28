@@ -4,6 +4,8 @@ Changelog
 1.0.2
 -----
 
+* Download verified reference fits for individual practical cases in
+  the source checkout. Keep optional rebuilding in :ref:`practical-fits`.
 * Refresh tutorials 18, 19, 21 and 22 from public inputs in the constrained
   environment. Document cache selection, integrity checks and refitting.
 * Resolve ties at the minimum anchor cutoff by cell ID, reject ambiguous

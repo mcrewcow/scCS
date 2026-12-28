@@ -182,3 +182,66 @@ def test_neuroblastoma_zero_evidence_stays_in_background():
     )
     state = neuroblastoma.state(cells, [-1, -0.1, 0.1, 1], ["C", "N"], "Root")
     assert list(state) == ["C", "Shoulder", "Root", "N"]
+
+
+def test_reference_first_download_offline_reuse_and_refit_isolation(
+    aml_fits, tmp_path, monkeypatch
+):
+    from io import BytesIO
+
+    calls, _ = aml_fits
+    practical_inputs.load_velocity("aml")
+    folder = tmp_path / "data/practical"
+    path = folder / "aml.h5ad"
+    content = path.read_bytes()
+    digest = hashlib.sha256(content).hexdigest()
+    monkeypatch.setitem(practical_inputs._REFERENCE_SHA256, "aml", digest)
+    downloads = []
+
+    def download(url, timeout):
+        downloads.append(url)
+        return BytesIO(content)
+
+    monkeypatch.setattr(practical_inputs, "urlopen", download)
+    # Reuse an exact offline archive before making any requests.
+    assert practical_inputs.load_reference("aml", download=False).n_obs == 2
+    path.write_bytes(b"other local fit")
+    refit = folder / "refits/aml.h5ad"
+    refit.parent.mkdir()
+    refit.write_bytes(b"separate refit")
+    with pytest.raises(FileNotFoundError, match="download=True"):
+        practical_inputs.load_reference("aml", download=False)
+    obj = practical_inputs.load_reference("aml")
+    obj.obs["sccs_score"] = 1
+    assert "sccs_score" not in practical_inputs.load_reference("aml", download=False).obs
+    assert downloads == ["https://github.com/mcrewcow/scCS/releases/download/v1.0.2/aml.h5ad"]
+    assert path.read_bytes() == b"other local fit"
+    assert refit.read_bytes() == b"separate refit"
+    cached = folder / "v1.0.2/aml.h5ad"
+    assert cached.read_bytes() == content
+    cached.write_bytes(b"broken")
+    with pytest.raises(ValueError, match="SHA-256"):
+        practical_inputs.load_reference("aml")
+    assert cached.read_bytes() == b"broken" and len(downloads) == 1
+    assert calls == ["aml"]
+
+
+@pytest.mark.parametrize("case", ["aml", "larry", "chromaffin", "bcell"])
+def test_reference_failed_fetch_never_runs_a_refit(aml_fits, monkeypatch, tmp_path, case):
+    from io import BytesIO
+    from urllib.error import HTTPError
+
+    calls, _ = aml_fits
+    folder = tmp_path / "data/practical/v1.0.2"
+
+    def missing(url, timeout):
+        assert url.endswith(f"/v1.0.2/{case}.h5ad")
+        raise HTTPError(url, 404, "Missing", {}, None)
+
+    monkeypatch.setattr(practical_inputs, "urlopen", missing)
+    with pytest.raises(OSError, match="Could not download"):
+        practical_inputs.load_reference(case)
+    monkeypatch.setattr(practical_inputs, "urlopen", lambda url, timeout: BytesIO(b"truncated"))
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        practical_inputs.load_reference(case)
+    assert not list(folder.iterdir()) and not calls

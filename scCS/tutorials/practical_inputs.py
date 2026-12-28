@@ -4,12 +4,16 @@ The prepared files store measured-data velocity fits, the transition matrix
 and original input QC. Supervised scoring is performed in the notebooks.
 """
 
+from http.client import IncompleteRead
 from io import StringIO
 import json
 import logging
 from pathlib import Path
 import platform
+import shutil
 from tempfile import TemporaryDirectory
+from urllib.error import URLError
+from urllib.request import urlopen
 import warnings
 
 import anndata as ad
@@ -238,6 +242,66 @@ def _archive_checksum(root, path):
     if len(digests) > 1:
         raise ValueError(f"Conflicting SHA256SUMS entries for {path}.")
     return next(iter(digests), None)
+
+
+# These are the unscored fits used for the displayed tables and reference checks.
+_REFERENCE_URL = "https://github.com/mcrewcow/scCS/releases/download/v1.0.2"
+_REFERENCE_SHA256 = {
+    "aml": "b560e9be122f2c9c275056cadaab6fb39553af38eecaf607e3a4cf6890cfa8c6",
+    "larry": "164a180d81ff7046b055d6c95c0e3cd667b9b717bea381af9716748b96bc04ed",
+    "chromaffin": "0f068a4df205613661058d1f1236d1d5c2ae433ed54a5c5651a32d266c60fe5f",
+    "bcell": "ff3ef0be8362dad6a3ae4de5c87990902b1b7fb592197164cf28a9f3da865004",
+}
+
+
+def _download_reference(path, expected):
+    """Publish a complete, verified download to the local cache."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    url = f"{_REFERENCE_URL}/{path.name}"
+    with TemporaryDirectory(dir=path.parent) as tmp:
+        staged = Path(tmp) / path.name
+        try:
+            with urlopen(url, timeout=120) as source, staged.open("xb") as out:
+                shutil.copyfileobj(source, out, length=1024 * 1024)
+        except (URLError, TimeoutError, IncompleteRead, ConnectionError) as exc:
+            raise OSError(
+                f"Could not download {url}. Retry or place the v1.0.2 file at {path}. "
+                "See the tutorial input guide for the separate source-data rebuild."
+            ) from exc
+        if _sha256(staged) != expected:
+            raise ValueError(f"SHA-256 mismatch for {url}. Download discarded.")
+        staged.replace(path)
+
+
+def load_reference(case, *, download=True):
+    """Load one verified v1.0.2 fit and leave any local refits untouched.
+
+    Choose 'aml', 'larry', 'chromaffin' or 'bcell'. Each notebook uses a fresh
+    in-memory copy. Set download=False for offline use. To fit from raw counts
+    instead, call load_velocity(case, refit=True) explicitly.
+    """
+    if case not in _REFERENCE_SHA256:
+        raise ValueError(f"Select a case from {list(_REFERENCE_SHA256)}.")
+    root = checkout_root()
+    directory = root / "data" / "practical"
+    path = directory / "v1.0.2" / f"{case}.h5ad"
+    expected = _REFERENCE_SHA256[case]
+    if path.exists():
+        if _sha256(path) != expected:
+            raise ValueError(f"SHA-256 mismatch for {path}. Move the file aside and retry.")
+    else:
+        # A matching file extracted from the optional offline archive works too.
+        supplied = directory / path.name
+        if supplied.is_file() and _sha256(supplied) == expected:
+            path = supplied
+        elif download:
+            _download_reference(path, expected)
+        else:
+            raise FileNotFoundError(f"Place the verified file at {path} or use download=True.")
+    adata = ad.read_h5ad(path)
+    _check_fit(adata, case)
+    _log_fit("Loaded reference input", root, path, adata, expected)
+    return adata
 
 
 def load_velocity(case, *, refit=False):
