@@ -57,10 +57,14 @@ Computational scope
 
 The :doc:`standard benchmark <tutorials/12_scalability_no_chunking>` requests
 up to one million cells and labels its 200-million-cell rows
-``NOT_REQUESTED``. A separate high-memory benchmark measured the cellwise
-metric transform at 200 million cells and the degree-4 sparse solve at
-100 million. The 200-million-cell graph solve was skipped for insufficient
-memory. See :doc:`scalability` for workload definitions and allocation limits.
+``NOT_REQUESTED``. The executed notebook records hardware, package version
+and the sizes that actually ran.
+
+An earlier high-memory run reported a 200-million-cell metric transform
+and a 100-million-cell degree-4 sparse solve. Its 200-million-cell graph
+solve was skipped for insufficient memory. The raw record of that run
+is unavailable in this repository. Treat those numbers as historical.
+Use :doc:`scalability` to collect new evidence on your own hardware.
 
 The :doc:`executed notebooks <tutorials>` are available in the repository
 and documentation. The installed package omits notebook media.

@@ -304,14 +304,8 @@ class PairScorer(ConditionScorer):
                     result.replicate_ids, included_ids
                 )
                 values.extend(cell_values[finite].tolist())
-                # Replicate labels may be reused across independent conditions.
-                # Prefixing prevents accidental pairing of unrelated samples.
-                groups.extend(
-                    [
-                        f"{condition}::{replicate}"
-                        for replicate in result.replicate_ids[finite]
-                    ]
-                )
+                # These IDs already identify unique condition and sample pairs.
+                groups.extend(result.replicate_ids[finite])
                 indicators.extend(
                     [1.0 if condition == condition_b else 0.0] * int(finite.sum())
                 )

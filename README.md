@@ -27,25 +27,25 @@ still count as one condition.
 
 | Study design | Scorer | Example |
 | --- | --- | --- |
-| Describe one condition | `SingleScorer` | [Pancreatic endocrine fates](tutorials/01_pancreas_single_scorer.ipynb) |
-| Compare two conditions | `PairScorer` | [Two-group comparison](tutorials/03_pancreas_pair_scorer.ipynb) |
-| Compare three or more conditions | `MultiScorer` | [Retinal development across four ages](tutorials/25_clark_fetal_retina_multiscorer.ipynb) |
+| Describe one condition | `SingleScorer` | [Pancreatic endocrine fates](https://sccs-py.readthedocs.io/en/latest/tutorials/01_pancreas_single_scorer.html) |
+| Compare two conditions | `PairScorer` | [Two-group comparison](https://sccs-py.readthedocs.io/en/latest/tutorials/03_pancreas_pair_scorer.html) |
+| Compare three or more conditions | `MultiScorer` | [Retinal development across four ages](https://sccs-py.readthedocs.io/en/latest/tutorials/25_clark_fetal_retina_multiscorer.html) |
 
-[![Figure 5. Choosing an scCS analysis by condition count, cell ordering, scoring mode, graph scope, replication and desired outputs.](docs/_static/choosing-an-sccs-analysis.png)](docs/_static/choosing-an-sccs-analysis.png)
+[![Figure 5. Choosing an scCS analysis by condition count, cell ordering, scoring mode, graph scope, replication and desired outputs.](https://sccs-py.readthedocs.io/en/latest/_static/choosing-an-sccs-analysis.png)](https://sccs-py.readthedocs.io/en/latest/_static/choosing-an-sccs-analysis.png)
 
 *Figure 5 from the scCS manuscript.* Select the image to enlarge it, or read
 the [method selection guide](https://sccs-py.readthedocs.io/en/latest/method_selection.html).
 
 ### Start with the notebooks
 
-Follow the [local setup](#documentation-and-tutorials) or browse the
+Follow the [local setup](https://sccs-py.readthedocs.io/en/latest/installation.html#tutorial-environment) or browse the
 [executed tutorials](https://sccs-py.readthedocs.io/en/latest/tutorials.html).
-The [input guide](docs/tutorial_inputs.rst) explains which objects are ready to score.
+The [input guide](https://sccs-py.readthedocs.io/en/latest/tutorial_inputs.html) explains which objects are ready to score.
 On Read the Docs, expand **Preparation code** to inspect setup steps. In
 JupyterLab, **Run All** executes folded cells too.
 
 For a worked example of what happens when a path leaves a branch and returns,
-see [Choosing a model for future fate](tutorials/07_method_selection.ipynb).
+see [Choosing a model for future fate](https://sccs-py.readthedocs.io/en/latest/tutorials/07_method_selection.html).
 The [mathematical framework](https://sccs-py.readthedocs.io/en/latest/mathematical_framework.html)
 derives the discounted hitting probabilities and signed ordering flux.
 
@@ -88,7 +88,7 @@ future-fate mode.
 
 ## Installation
 
-For this 1.0.2 revision, start in the [source checkout](https://github.com/mcrewcow/scCS)
+For the 1.0.3 examples, start in the [source checkout](https://github.com/mcrewcow/scCS)
 beside `pyproject.toml` with Python 3.12. Install the tutorial dependencies for
 the Quick start and examples below.
 
@@ -101,7 +101,7 @@ the core package. Choose `".[velocity]"` for scVelo or `".[all]"` for the
 additional analysis tools. An unpinned `pip install scCS-py` selects the
 latest PyPI release, which can differ from this checkout. Record the Git
 commit alongside the package version when reproducing a run. See the
-[installation guide](docs/installation.rst) for JupyterLab and CellRank.
+[installation guide](https://sccs-py.readthedocs.io/en/latest/installation.html) for JupyterLab and CellRank.
 
 ## Velocity inputs
 
@@ -173,7 +173,11 @@ mode their explicit meanings are:
 | `specific_commitment` | reach-supported specificity |
 | `commitment_contribution` | discounted fate probability by fate |
 | `progression_velocity` | signed ordering progression |
-| `transition_coverage` | one-step selected-path coverage |
+
+Use `result.selected_path_coverage` or `result.projection.transition_coverage`
+to read one-step coverage. A zero value gives zero signed flux by convention.
+Paths can still return to the selected cells on the full graph.
+For condition results and plots, `transition_coverage` remains valid.
 
 Additional read-only terminology aliases are available as
 `conditional_fate_affinity`, `discounted_fate_reach`, `resolved_commitment`,
@@ -280,7 +284,7 @@ inference on biological-replicate summaries.
 Use your own fitted `adata` with the Schwann annotations shown here and two
 observed conditions. Supply independent biological sample IDs in `sample_id`.
 The unscored tutorial input lacks these study columns. See
-[tutorial 04](tutorials/04_schwann_pair_scorer.ipynb) for a simulated example.
+[tutorial 04](https://sccs-py.readthedocs.io/en/latest/tutorials/04_schwann_pair_scorer.html) for a simulated example.
 
 ```python
 import scCS
@@ -350,7 +354,7 @@ adata = tut.pancreas()
 ```
 
 If you have the optional data archives, extract them beside `pyproject.toml`.
-The [input guide](docs/tutorial_inputs.rst) covers file locations, provenance
+The [input guide](https://sccs-py.readthedocs.io/en/latest/tutorial_inputs.html) covers file locations, provenance
 and rebuilding the fits. If no local input or cache is available, the
 pancreas and Schwann loaders check GitHub for a matching release asset.
 They verify each downloaded H5AD and reuse it on subsequent runs. If the
@@ -370,14 +374,13 @@ Tutorials 03–06 explicitly simulate technical samples and a known transition
 shift. To use real biological replicates, set `STUDY_PATH` and update the
 design and furcation in the notebook. This skips the simulation.
 
-The [practical cases](docs/tutorials_practical.rst) include AML, LARRY,
+The [practical cases](https://sccs-py.readthedocs.io/en/latest/tutorials_practical.html) include AML, LARRY,
 chromaffin cells, B cells and embryonic mouse retina. Tutorials 18, 19,
 21 and 22 each download one verified reference fit from the v1.0.2
-release. See the [input guide](docs/tutorial_inputs.rst) for offline use,
+release. See the [input guide](https://sccs-py.readthedocs.io/en/latest/tutorial_inputs.html) for offline use,
 source credits and optional rebuilding. Use the current checkout for
-these examples. The original tag predates the download helper.
-Tutorial 25 tracks
-retinal progenitors across four ages. It downloads and verifies the
+these examples. The v1.0.2 data remain compatible with 1.0.3.
+Tutorial 25 tracks retinal progenitors across four ages. It downloads and verifies the
 [fitted retinal object](https://github.com/mcrewcow/scCS/releases/download/v1.0.1/Clark_retina_velocity_fitted.h5ad) on first use.
 Datasets stay outside the Python package.
 
@@ -403,6 +406,6 @@ For the preliminary biological ideas, cite Kriukov et al., *Single-cell transcri
 
 The scalability tutorial measures complete in-memory DFFP problems only. On a
 high-memory host, set `SCCS_SCALABILITY_PROFILE=exact_200m` before running the
-scalability notebook, or use
-`benchmarks/v08/run_dffp_200m_no_chunk.py`. The runner fails when the entire
-problem cannot be allocated; it never substitutes a chunked calculation.
+scalability notebook, or use the
+[standalone or Slurm instructions](https://sccs-py.readthedocs.io/en/latest/scalability.html).
+The runner fails when the entire problem cannot be allocated.

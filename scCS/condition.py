@@ -20,9 +20,9 @@ from .metrics import (
 )
 from .furcation import Furcation, LabelSpec, TerminalSpec
 from .inference import percentile_interval
-from ._replicates import prepare_replicates, replicate_plot_values
+from ._replicates import prepare_replicates, qualified_replicate_ids, replicate_plot_values
 from .population import PopulationCommitmentSummary, summarize_commitment
-from .single import SingleScorer
+from .single import SingleScorer, _copy_transition_matrix
 from .transitions import get_scvelo_transition_matrix
 
 _METRIC_ALIASES = ALIASES
@@ -102,7 +102,7 @@ def _matrix_row_sums(matrix) -> np.ndarray:
 
 def _block_transition_matrix(matrix, groups: np.ndarray):
     """Remove transitions between different condition/replicate groups."""
-    labels = np.asarray(groups).astype(str)
+    labels = np.asarray(groups)
     if matrix.shape != (len(labels), len(labels)):
         raise ValueError(
             "Transition matrix shape must match the number of AnnData cells."
@@ -115,7 +115,7 @@ def _block_transition_matrix(matrix, groups: np.ndarray):
     if sparse is not None and sparse.issparse(matrix):
         # Index integer group codes per edge. Expanding long sample names twice
         # across a large graph can use several GB just for this comparison.
-        codes = np.unique(labels, return_inverse=True)[1].ravel()
+        codes = labels if labels.dtype.kind in "iu" else pd.factorize(labels)[0]
         coo = matrix.tocoo(copy=False)
         keep = codes[coo.row] == codes[coo.col]
         blocked = sparse.csr_matrix(
@@ -342,7 +342,13 @@ class ConditionScorer:
         return self
 
     def project_velocity(self, *args, **kwargs) -> "ConditionScorer":
+        previous = self._scorer._transition_matrix
         self._scorer.project_velocity(*args, **kwargs)
+        if self._scorer._transition_matrix is not previous:
+            self._source_transition_matrix = self._scorer._transition_matrix
+            self.transition_scope = "pooled"
+            self._transition_scope_coverage = None
+            self._transition_scope_removed_mass = None
         self._condition_results = None
         return self
 
@@ -378,6 +384,9 @@ class ConditionScorer:
 
         Notes
         -----
+        The scorer keeps a copy of the unblocked matrix for changes in scope.
+        When refitting in instantaneous mode without a new matrix or scope,
+        omitted coverage and normalization options retain their fitted values.
         When projected velocity vectors were loaded directly, graph blocking
         is not applicable and ``transition_scope`` must remain ``"pooled"``.
         """
@@ -397,45 +406,56 @@ class ConditionScorer:
                 "from a transition matrix instead."
             )
 
-        if transition_matrix is not None:
-            self._source_transition_matrix = transition_matrix
-        matrix = (
-            transition_matrix
-            if transition_matrix is not None
-            else self._source_transition_matrix
-        )
-        self._transition_scope_coverage = None
-        self._transition_scope_removed_mass = None
+        source = self._source_transition_matrix
+        matrix = transition_matrix
+        coverage = removed_mass = None
         if scope != "pooled":
-            if matrix is None:
-                matrix = get_scvelo_transition_matrix(self.adata)
-            if self._source_transition_matrix is None:
-                self._source_transition_matrix = matrix
-            original_mass = _matrix_row_sums(matrix)
-            if scope == "condition":
-                groups = self.adata.obs[self.condition_obs_key].astype(str).to_numpy()
-            else:
+            keys = [self.adata.obs[self.condition_obs_key]]
+            if scope == "replicate":
                 if self.replicate_obs_key is None:
                     raise ValueError(
                         "transition_scope='replicate' requires replicate_obs_key."
                     )
-                groups = (
-                    self.adata.obs[self.condition_obs_key].astype(str)
-                    + "::"
-                    + self.adata.obs[self.replicate_obs_key].astype(str)
-                ).to_numpy()
-            matrix = _block_transition_matrix(matrix, groups)
+                keys.append(self.adata.obs[self.replicate_obs_key])
+            # Compare integer codes for the full tuple, never display strings.
+            groups = self.adata.obs.groupby(
+                keys, sort=False, observed=True, dropna=False
+            ).ngroup().to_numpy()
+            if matrix is not None:
+                source = _copy_transition_matrix(matrix)
+            elif (
+                self.transition_scope == scope
+                and kwargs.get("scoring_mode", "instantaneous") == "instantaneous"
+                and self._scorer.scoring_mode == "instantaneous"
+                and self._scorer._projection_result is not None
+            ):
+                # Rebuild blocks if metadata changed, but retain omitted settings
+                # just as SingleScorer does on an unchanged source graph.
+                projection = self._scorer._projection_result
+                if kwargs.get("renormalize_retained") is None:
+                    kwargs["renormalize_retained"] = projection.renormalized
+                if kwargs.get("min_transition_coverage") is None:
+                    kwargs["min_transition_coverage"] = projection.min_coverage
+            if source is None:
+                source = get_scvelo_transition_matrix(self.adata)
+            original_mass = _matrix_row_sums(source)
+            matrix = _block_transition_matrix(source, groups)
             retained_mass = _matrix_row_sums(matrix)
             coverage = np.ones_like(original_mass, dtype=float)
             positive = original_mass > 0
             coverage[positive] = retained_mass[positive] / original_mass[positive]
             coverage[~positive] = 0.0
-            self._transition_scope_coverage = coverage
-            self._transition_scope_removed_mass = np.maximum(
-                original_mass - retained_mass, 0.0
-            )
+            removed_mass = np.maximum(original_mass - retained_mass, 0.0)
+        elif matrix is None and self.transition_scope != "pooled":
+            # Going back to pooled must restore the graph before blocking.
+            matrix = source
 
         self._scorer.fit(transition_matrix=matrix, **kwargs)
+        self._source_transition_matrix = (
+            self._scorer._transition_matrix if scope == "pooled" else source
+        )
+        self._transition_scope_coverage = coverage
+        self._transition_scope_removed_mass = removed_mass
         self.transition_scope = scope
         self._condition_results = None
         return self
@@ -468,8 +488,8 @@ class ConditionScorer:
                     "selected furcation cells."
                 )
             raw = metadata[self.replicate_obs_key].astype(str)
-            metadata["__sccs_replicate__"] = (
-                metadata[self.condition_obs_key].astype(str) + "::" + raw
+            metadata["__sccs_replicate__"] = qualified_replicate_ids(
+                metadata[self.condition_obs_key], raw
             )
             metadata["__sccs_replicate_label__"] = raw
         return metadata
@@ -706,7 +726,13 @@ class ConditionScorer:
         self,
         results: Optional[Mapping[str, ConditionCommitmentResult]] = None,
     ) -> pd.DataFrame:
-        """Concatenate replicate summaries across conditions."""
+        """Concatenate replicate summaries across conditions.
+
+        Use ``condition`` and ``replicate_label`` for the original names.
+        ``replicate_id`` is normally ``condition::label``. If that string has
+        multiple possible splits, the ID uses percent-encoded components
+        joined with a single pipe to keep the units distinct.
+        """
         chosen = self._resolve_results(results)
         frames = [result.replicate_summary for result in chosen.values()]
         frames = [frame for frame in frames if not frame.empty]
@@ -993,16 +1019,7 @@ class ConditionScorer:
         else:
             raise ValueError("population must be 'root' or 'all'.")
 
-        metadata = self.adata.obs.iloc[selected].copy()
-        metadata["condition"] = metadata[self.condition_obs_key].astype(str).to_numpy()
-        if self.replicate_obs_key is not None:
-            metadata["replicate"] = (
-                metadata[self.condition_obs_key].astype(str)
-                + "::"
-                + metadata[self.replicate_obs_key].astype(str)
-            ).to_numpy()
-        else:
-            metadata["replicate"] = "not_available"
+        metadata = self._selected_metadata()
 
         if self._transition_scope_coverage is None:
             scope_coverage = np.ones(len(selected), dtype=float)
@@ -1013,8 +1030,12 @@ class ConditionScorer:
 
         table = pd.DataFrame(
             {
-                "condition": metadata["condition"].to_numpy(),
-                "replicate_id": metadata["replicate"].to_numpy(),
+                "condition": metadata[self.condition_obs_key].to_numpy(),
+                "replicate_id": (
+                    metadata["__sccs_replicate__"].to_numpy()
+                    if self.replicate_obs_key is not None
+                    else "not_available"
+                ),
                 "scope_coverage": scope_coverage,
                 "scope_removed_mass": removed_mass,
                 "furcation_transition_coverage": result.projection.transition_coverage,

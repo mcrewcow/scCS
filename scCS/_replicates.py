@@ -2,11 +2,29 @@
 
 from __future__ import annotations
 
+from urllib.parse import quote
 import warnings
 
 import numpy as np
 
 from .inference import holm_adjust
+
+
+def qualified_replicate_ids(condition, replicate):
+    """Return unique string IDs for aligned condition and sample label series.
+
+    Keep the usual condition::sample if there is only one possible split.
+    For ambiguous joins, percent-encode each component and use a single pipe.
+    The fallback contains no colons, so it cannot collide with an ordinary ID.
+    """
+    labels = condition + "::" + replicate
+    ambiguous = labels.str.find("::") != labels.str.rfind("::")
+    if ambiguous.any():
+        labels.loc[ambiguous] = [
+            f"{quote(c, safe='')}|{quote(r, safe='')}"
+            for c, r in zip(condition.loc[ambiguous], replicate.loc[ambiguous])
+        ]
+    return labels
 
 
 def prepare_replicates(table, column, conditions, *, undefined_replicates="raise"):

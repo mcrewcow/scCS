@@ -34,9 +34,10 @@ non-terminal.
 Selected-path coverage
 ----------------------
 
-One-step selected-path coverage quantifies how much transition mass remains in
-the selected furcation. It does not irreversibly remove outside paths from the
-future-fate solver.
+Inspect ``result.selected_path_coverage`` together with signed ordering flux.
+Zero coverage gives zero flux even when the full graph supports a return
+to the selected furcation. A zero in that case says nothing about whether
+the cell is stationary.
 
 Unresolved probability
 ----------------------

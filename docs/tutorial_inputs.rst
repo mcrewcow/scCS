@@ -174,8 +174,11 @@ Reference fits for practical comparisons
 ----------------------------------------
 
 Tutorials 18, 19, 21 and 22 download only the unscored H5AD for the case
-you open. Use the current source checkout. The original v1.0.2 tag predates
-the reference loader. For example, load the AML fit from the checkout.
+you open. Use the matching source checkout for these notebooks. The data
+are hosted under v1.0.2, whose original source tag predates the loader.
+The fit version records the original kinetic fit. The scoring version
+records the package used to analyze that graph. To load AML, run the
+following in the checkout.
 
 .. code-block:: python
 
@@ -276,7 +279,7 @@ Checking the exported scores
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 After running all four notebooks, check the exported results against the
-1.0.2 reference from the checkout root.
+original 1.0.2 fit reference from the checkout root.
 
 .. code-block:: bash
 

@@ -6,6 +6,11 @@ sampled compartment. A mature population can grow while progenitors make little
 progress toward its late state. These studies start with the observed cells and
 ask which of these explanations their RNA dynamics can distinguish.
 
+.. _data-needed-to-run-the-cases:
+
+Running the examples
+--------------------
+
 Open a notebook in the :doc:`tutorial environment <installation>`.
 Each case downloads its own fitted input once and verifies it before
 scoring. See :ref:`practical-fits` for file sizes, offline use, original

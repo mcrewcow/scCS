@@ -359,12 +359,8 @@ class MultiScorer(ConditionScorer):
                     result.replicate_ids, included_ids
                 )
                 values.extend(cell_values[finite].tolist())
-                groups.extend(
-                    [
-                        f"{condition}::{replicate}"
-                        for replicate in result.replicate_ids[finite]
-                    ]
-                )
+                # These IDs already identify unique condition and sample pairs.
+                groups.extend(result.replicate_ids[finite])
                 condition_values.extend([condition] * int(finite.sum()))
 
             condition_values_array = np.asarray(condition_values, dtype=str)

@@ -458,16 +458,6 @@ def marker_table(v, programs):
     return pd.DataFrame(marker_rows)
 
 
-def _hdf_keys(mapping):
-    # HDF5 interprets slashes in dictionary keys as group separators.
-    return {
-        key.replace("%", "%25").replace("/", "%2F"): _hdf_keys(value)
-        if isinstance(value, dict)
-        else value
-        for key, value in mapping.items()
-    }
-
-
 def save_scored(pooled_model, directory, *, horizon):
     """Export the pooled model, including escaped HDF5 keys, and check its identity."""
     import h5py
@@ -476,7 +466,6 @@ def save_scored(pooled_model, directory, *, horizon):
     v = pooled_model.adata
     fates = list(pooled_model.result.fate_names)
     pooled_model.result.write_to_adata(v, metadata_key="sccs_retina", compact_metadata=True)
-    v.uns["sccs_retina"] = _hdf_keys(v.uns["sccs_retina"])
     v.uns["retina_analysis"] = {
         "root": pooled_model.root,
         "fates": fates,

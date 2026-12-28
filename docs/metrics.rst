@@ -17,6 +17,7 @@ For supervised fate probabilities :math:`p_{if}`, Conditional Fate Affinity
 
 It describes fate identity conditional on reaching a supervised fate. It is
 exposed as ``future_fate_affinity`` and ``conditional_fate_affinity``.
+Only rows with reach at least ``min_reach`` have a defined distribution.
 
 Discounted Fate Reach
 ---------------------
@@ -90,8 +91,19 @@ The established result properties remain available. In future-fate mode:
      - discounted selected-fate probability by fate
    * - ``progression_velocity``
      - Signed Ordering Flux
-   * - ``transition_coverage``
-     - one-step selected-path coverage
+
+One-step selected-path coverage
+--------------------------------
+
+Read ``result.selected_path_coverage`` on a future-fate result or
+``result.projection.transition_coverage`` on its projection. A
+``ConditionCommitmentResult`` exposes ``transition_coverage`` directly.
+The same name remains a metric for plots and condition summaries.
+
+A cell with effectively zero coverage receives zero flux by convention.
+A path can still leave the selected cells and return, so inspect coverage
+and fate reach together. See :doc:`mathematical_framework` for the
+self-loop rule.
 
 .. _undefined-conditional-quantities:
 

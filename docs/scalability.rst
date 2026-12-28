@@ -66,6 +66,34 @@ complete allocation cannot be made. No chunked or out-of-core substitute is
 used. A degree-30 no-chunk ladder is reported separately from the degree-4
 200-million-cell performance graph.
 
+Running the standalone benchmark
+--------------------------------
+
+Activate the environment containing scCS and run this small example
+from the repository root. It uses the same solver as the Slurm script.
+
+.. code-block:: bash
+
+   python -m benchmarks.v08.run_dffp_200m_no_chunk \
+       --cells 10000 --output smoke.json
+
+For Slurm, submit from that same checkout. By default the job uses the
+active Python interpreter, requests 256 GB, and attempts a complete
+degree-four solve for 200 million cells. Set ``SCCS_PYTHON`` to an
+interpreter accessible on the compute node. To test the submission on
+a small allocation, use the following command.
+
+.. code-block:: bash
+
+   SCCS_PYTHON="$(command -v python)" SCCS_CELLS=10000 \
+       sbatch --mem=4G benchmarks/v08/run_dffp_200m_no_chunk.slurm
+
+The script writes a JSON file named for the cell count and job ID.
+Set ``SCCS_OUTPUT`` to choose another path. Check the cell count,
+convergence flag and residual before using the timing. Archive this
+record with the Git revision, machine configuration and job resources.
+A successful small run verifies the installation only.
+
 Allocation boundaries
 ----------------------
 
