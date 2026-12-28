@@ -109,8 +109,8 @@ Prepared example files
      - ``data/scCS_ready/schwann_deterministic.h5ad``
      - The same Schwann cells and neighbors with an alternative velocity fit
    * - 18, 19, 21, 22
-     - ``data/practical/`` with one H5AD per case
-     - Fitted AML, LARRY, chromaffin and B-cell graphs with source QC
+     - ``data/practical/v1.0.2/<case>.h5ad``
+     - Verified AML, LARRY, chromaffin and B-cell fits, downloaded individually
    * - 25
      - :ref:`Clark retina H5AD <clark-retina>` under ``~/scCS-data/clark-retina/``
      - The notebook downloads and verifies the fitted object on first use
@@ -168,16 +168,85 @@ refitting or supply a separate ``ready_dir``. The same rule applies to
 ``SCCS_RECOMPUTE_VELOCITY=1``. Use ``tut.schwann(model="deterministic")``
 to select the alternative Schwann fit.
 
-Reproducing the four practical comparisons
-------------------------------------------
+.. _practical-fits:
 
-The saved results for tutorials 18, 19, 21 and 22 use fresh public fits
-from the Python 3.12 tutorial environment on Linux. The datasets are
-``aml``, ``larry``, ``chromaffin`` and ``bcell`` respectively. Run from a
-clean checkout to reproduce this route. The first run downloads source
-files, fits velocity with seed 19 and saves ``data/practical/<case>.h5ad``.
-Allow several GB of disk space. Subsequent runs reuse the fit. A pre-existing
-archive can contain a different graph even for identical cell IDs.
+Reference fits for practical comparisons
+----------------------------------------
+
+Tutorials 18, 19, 21 and 22 download only the unscored H5AD for the case
+you open. Use the current source checkout. The original v1.0.2 tag predates
+the reference loader. For example, load the AML fit from the checkout.
+
+.. code-block:: python
+
+   from scCS.tutorials import practical_inputs
+
+   adata = practical_inputs.load_reference("aml")
+
+The loader verifies the SHA-256 digest embedded in scCS before opening
+each file, including on later runs. It keeps the downloaded H5AD under
+``data/practical/v1.0.2/`` and leaves your own fits alone. You can also put
+the matching release file there yourself. If this file is missing, the
+loader can reuse a byte-identical copy under ``data/practical/``.
+Pass ``download=False`` to require a local copy. If a cached release file
+fails verification, move it aside and rerun the cell. A failed download
+stops the tutorial without launching a kinetic fit.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 19 19 24 38
+
+   * - Tutorial
+     - Case
+     - Cells × genes
+     - Reference download
+   * - 18 · AML
+     - ``aml``
+     - 1,186 × 1,834
+     - `aml.h5ad (59 MB) <https://github.com/mcrewcow/scCS/releases/download/v1.0.2/aml.h5ad>`_
+   * - 19 · LARRY
+     - ``larry``
+     - 2,083 × 1,704
+     - `larry.h5ad (87 MB) <https://github.com/mcrewcow/scCS/releases/download/v1.0.2/larry.h5ad>`_
+   * - 21 · Chromaffin
+     - ``chromaffin``
+     - 862 × 1,500
+     - `chromaffin.h5ad (27 MB) <https://github.com/mcrewcow/scCS/releases/download/v1.0.2/chromaffin.h5ad>`_
+   * - 22 · B cells
+     - ``bcell``
+     - 4,159 × 1,498
+     - `bcell.h5ad (106 MB) <https://github.com/mcrewcow/scCS/releases/download/v1.0.2/bcell.h5ad>`_
+
+See the :download:`data sources, modifications and license notices
+<../tutorials/resources/practical/scCS-practical-sources.txt>`. The files
+contain the fitted velocity model and QC tables. The notebooks still
+select supervised endpoints, compute scores and evaluate sensitivity.
+
+Optional rebuild from public counts
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The reference fits used Python 3.12 on Linux with the tutorial constraints
+and seed 19. Allow several GB of disk space to rebuild from the upstream
+files. See ``scCS/tutorials/practical_inputs.py`` for the complete recipe.
+
+* **AML.** Join the published loom to annotations by sample and barcode.
+  Screen genes by count variability, retaining the specified markers.
+  The source composition table precedes the baseline and day 2 selection.
+* **LARRY.** Verify the MD5 of the 1.53 GB Figshare input and read the
+  measured spliced and unspliced counts. The selected cells are capped at
+  600 per state and day. A different cap needs a new loom filename and fit.
+  The CoSpar chronological graph is outside this analysis.
+* **Both blood examples.** Write a loom from the selected measurements,
+  then verify both count layers and the order of cell and gene IDs on
+  readback. The loom is a local intermediate.
+* **Chromaffin and B cells.** Use the original velocyto looms. Select up
+  to 1,500 genes by spliced overdispersion after filtering the specified
+  mitochondrial, ribosomal-protein and immunoglobulin families. Fit
+  kinetics for up to 250 candidate genes.
+
+The recipe uses 30 principal components, 30 neighbors and a maximum of
+20 iterations for dynamical recovery. Inspect convergence and velocity
+confidence before interpreting a new graph.
 
 For a repeat fit using the same scientific stack, set the following before
 launching JupyterLab. These settings limit parallel numerical work.
@@ -188,25 +257,23 @@ launching JupyterLab. These settings limit parallel numerical work.
    export NUMBA_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 BLIS_NUM_THREADS=1
    jupyter lab tutorials/
 
-To rebuild one case in an existing checkout, run the following once.
-Use ``logging`` before a load to see the selected file, digest and fit
-settings for practical and core inputs.
+For a fresh fit, replace the notebook's ``load_reference`` call with the
+following command, using the corresponding case name. The rebuild is
+optional and does not change the versioned reference directory.
 
 .. code-block:: python
 
-   import logging
-   from scCS.tutorials import practical_inputs
-
-   logging.basicConfig(level=logging.INFO)
    adata = practical_inputs.load_velocity("aml", refit=True)
-   print(adata.uns["tutorial_input"]["fit_environment"])
 
-A matching ``SHA256SUMS`` entry in the checkout root or beside a practical
-H5AD is checked before reuse. In that case, an explicit refit preserves the
-archive and writes ``data/practical/refits/<case>.h5ad``. That copy takes
-precedence until you move it aside. Otherwise a refit replaces the local
-case file. The loader warns about changes in recorded fitting dependencies.
-Keep the fit environment and the scoring environment with the results.
+A refit normally replaces ``data/practical/<case>.h5ad``. Back up any custom
+copy first. A file listed in the checkout or adjacent ``SHA256SUMS``
+manifest is preserved and the refit goes under ``data/practical/refits/``.
+Use ``load_velocity("aml")`` for subsequent reuse of a local fit.
+Use ``load_reference("aml")`` to return to the published graph. Enable
+INFO logging for the input path, digest and fitting environment.
+
+Checking the exported scores
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 After running all four notebooks, check the exported results against the
 1.0.2 reference from the checkout root.

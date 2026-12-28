@@ -6,41 +6,11 @@ sampled compartment. A mature population can grow while progenitors make little
 progress toward its late state. These studies start with the observed cells and
 ask which of these explanations their RNA dynamics can distinguish.
 
-Data needed to run the cases
-----------------------------
-
-Open the notebooks from a source checkout with the :doc:`tutorial environment
-<installation>`. Use :doc:`tutorial_inputs` for the prepared files and
-directory layout. The public sources below support rebuilding inputs when
-you do not have the prepared files.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 22 50 28
-
-   * - Tutorial
-     - Public input
-     - How to start
-   * - 18 · AML
-     - `Zenodo merged loom <https://doi.org/10.5281/zenodo.6587903>`_ and
-       `GSE116481 cell metadata <https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE116481>`_
-     - Run 18 directly.
-   * - 19 · LARRY
-     - `Figshare count object <https://ndownloader.figshare.com/files/37028569>`_
-       with spliced and unspliced layers
-     - Run 19 with a prepared fit or allow a 1.53 GB download to rebuild it.
-   * - 21 · Chromaffin
-     - Nine looms and the authors' annotated ChC object from
-       `GSE204700 <https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE204700>`_
-     - Run 21 directly.
-   * - 22 · B-cell differentiation
-     - Eight recipient-library looms from
-       `GSE230862 <https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE230862>`_
-     - Run 22 to compare strict and early secretory endpoints.
-   * - 25 · Embryonic mouse retina
-     - Fitted GRCm39 AnnData from six Clark libraries in
-       `GSE118614 <https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE118614>`_
-     - Open the :ref:`Clark retina example <clark-retina>` for the fitted H5AD.
+Open a notebook in the :doc:`tutorial environment <installation>`.
+Each case downloads its own fitted input once and verifies it before
+scoring. See :ref:`practical-fits` for file sizes, offline use, original
+datasets and optional rebuilding. Tutorial 25 uses the separate
+:ref:`Clark retina checkpoint <clark-retina>`.
 
 Blood progenitors during treatment and differentiation
 ------------------------------------------------------

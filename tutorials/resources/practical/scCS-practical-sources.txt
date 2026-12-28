@@ -1,0 +1,63 @@
+scCS 1.0.2 practical tutorial inputs
+
+These are derived research datasets. Each H5AD contains a selected and
+annotated subset of the public cells, processed splicing layers, a fitted
+dynamical scVelo model, its transition graph and quality checks. The
+tutorials calculate the scCS scores. Source terms and study credits follow.
+
+Tutorial 18   aml.h5ad
+Jolene Ranek, Natalie Stanley and Jeremy Purvis (2022).
+Single-cell datasets for temporal gene expression integration.
+Pollyea_merged.loom from https://doi.org/10.5281/zenodo.6587903
+MIT license as recorded by Zenodo. See the permission notice below.
+Pollyea et al. https://doi.org/10.1038/s41591-018-0233-1
+Annotations from GEO GSE116481. The fit selects baseline and day 2 cells.
+https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE116481
+
+Tutorial 19   larry.h5ad
+Qian Qin (2022). larry_invitro_adata_sub_raw.h5ad, Figshare, version 1.
+https://doi.org/10.6084/m9.figshare.20780344.v1
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Weinreb et al. https://doi.org/10.1126/science.aaw3381
+The scCS derivative samples at most 600 cells per state and day from
+days 2 and 4, selects genes and fits velocity from measured counts.
+Clonal labels play no role in the fit.
+
+Tutorial 21   chromaffin.h5ad
+Akkuratova, Faure et al. https://doi.org/10.3389/fendo.2022.1020000
+https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE204700
+Nine source looms with the authors' annotations. The comparison groups
+adrenal cells into two embryonic windows.
+
+Tutorial 22   bcell.h5ad
+Qi et al. https://doi.org/10.1016/j.jhep.2023.12.032
+https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE230862
+Eight selected recipient libraries with marker-based state definitions.
+
+GEO data availability and third-party rights
+https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html
+
+The reference-fit loader and updated notebooks are in the scCS source
+checkout after the original v1.0.2 tag. See the input guide at
+https://sccs-py.readthedocs.io/en/latest/tutorial_inputs.html
+
+MIT permission notice for the Ranek, Stanley and Purvis deposit
+https://opensource.org/license/mit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
