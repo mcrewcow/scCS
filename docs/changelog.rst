@@ -1,8 +1,28 @@
 Changelog
 =========
 
-1.0.2
+1.0.3
 -----
+
+* Preserve original outcome labels in H5AD, including slashes and literal
+  percent signs. See :doc:`api` for the new ``anchor_keys`` lookup.
+  Clear competitor probabilities after a refit without competitors.
+* Keep distinct condition and sample pairs separate in blocked graphs,
+  replicate summaries, mixed models and gene association analyses.
+* Recalculate instantaneous projections when coverage or normalization
+  changes. Preserve the fitted transition graph when callers edit their
+  input matrices or switch between pooled and blocked analyses.
+* Leave the reference scorer intact after the sensitivity sweeps in
+  tutorials 01 and 02. Refresh the executed examples and API reference.
+* Clarify how multiple anchors contribute to an outcome, how zero coverage
+  affects signed flux, and which scaling measurements are available.
+  Run the Slurm example with the chosen Python environment.
+
+Changes since the 1.0.2 source tag
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The following changes first appeared on the main branch after v1.0.2.
+The reference H5ADs remain attached to that release.
 
 * Download verified reference fits for individual practical cases in
   the source checkout. Keep optional rebuilding in :ref:`practical-fits`.
@@ -12,6 +32,10 @@ Changelog
   replicate columns and preserve permutation results at small scales.
 * Export simulated assignments by cell ID in 03–06, explain the permutation
   null in 05–06 and display diagnostics for invalid mixed models.
+
+1.0.2
+-----
+
 * Document how to use velocity estimates from scVelo, UniTVelo, RegVelo
   and other packages with an explicit :ref:`cell-to-cell matrix <velocity-inputs>`.
 * Use the :doc:`Figure 5 decision diagram <method_selection>` to select a

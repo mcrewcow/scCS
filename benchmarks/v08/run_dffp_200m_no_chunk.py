@@ -6,11 +6,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 import resource
 import time
 from pathlib import Path
 
 import numpy as np
+import scipy
 from scipy import sparse
 
 import scCS
@@ -74,14 +76,16 @@ def main():
     anchors = np.zeros((args.cells, args.outcomes), dtype=bool)
     for outcome in range(args.outcomes):
         anchors[outcome, outcome] = True
+    tolerance = 1e-6
+    max_iter = 500
     solution = scCS.solve_discounted_outcomes(
         transition,
         anchors,
         tuple(f"fate_{i + 1}" for i in range(args.outcomes)),
         effective_horizon=args.effective_horizon,
         solver="iterative",
-        tolerance=1e-6,
-        max_iter=500,
+        tolerance=tolerance,
+        max_iter=max_iter,
     )
     elapsed = time.perf_counter() - started
     checksum = float(
@@ -89,6 +93,14 @@ def main():
     )
     result = {
         "scCS_version": scCS.__version__,
+        "python": platform.python_version(),
+        "numpy": np.__version__,
+        "scipy": scipy.__version__,
+        "platform": platform.platform(),
+        "dtype": str(transition.dtype),
+        "solver": "iterative",
+        "tolerance": tolerance,
+        "max_iter": max_iter,
         "cells": args.cells,
         "degree": args.degree,
         "outcomes": args.outcomes,

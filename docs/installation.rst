@@ -4,10 +4,20 @@ Installation
 Package installation
 --------------------
 
-Use the `source checkout <https://github.com/mcrewcow/scCS>`_ for the
-1.0.2 examples on these pages. Run commands beside ``pyproject.toml``.
-Record ``git rev-parse HEAD`` with the version so you can identify this
-revision. An unpinned PyPI install may select a different release.
+For the scoring API, check the
+`available versions on PyPI <https://pypi.org/project/scCS-py/#history>`_.
+If version |release| is listed, install the matching package with
+``python -m pip install "scCS-py==1.0.3"``. Use the checkout instructions
+below if that version is unavailable or you plan to run the notebooks.
+
+Use the `scCS source checkout <https://github.com/mcrewcow/scCS>`_ for these
+tutorials. Choose the same revision for the code and notebooks and run the
+commands beside ``pyproject.toml``. This documentation describes version
+|release|. Record ``git rev-parse HEAD`` with the version for reproducibility.
+
+The wheel contains the scoring package. The source checkout also includes
+the notebooks, validation scripts and reference manifests. A package
+installation alone does not supply these files.
 
 For the :doc:`quickstart`, install the tutorial environment below.
 For the scoring API alone, install the checkout with

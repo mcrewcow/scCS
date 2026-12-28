@@ -8,12 +8,16 @@
 #SBATCH --output=sccs_dffp_200m_%j.log
 
 set -euo pipefail
-source ~/miniforge3/etc/profile.d/conda.sh
-conda activate lab-py312
-python -m pip install --force-reinstall --no-deps sccs_py-0.8.0.dev33-py3-none-any.whl
-python benchmarks/v08/run_dffp_200m_no_chunk.py \
-  --cells 200000000 \
+
+# Submit from the repository root with the desired environment activated.
+cd "${SLURM_SUBMIT_DIR:-$PWD}"
+python_bin="${SCCS_PYTHON:-python}"
+cells="${SCCS_CELLS:-200000000}"
+output="${SCCS_OUTPUT:-dffp_${cells}_degree4_${SLURM_JOB_ID:-local}.json}"
+
+"$python_bin" -m benchmarks.v08.run_dffp_200m_no_chunk \
+  --cells "$cells" \
   --degree 4 \
   --outcomes 3 \
   --effective-horizon 64 \
-  --output dffp_200m_degree4_result.json
+  --output "$output"

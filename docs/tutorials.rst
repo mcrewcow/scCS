@@ -9,6 +9,12 @@ On pages with multiple folded cells, the first control opens them all.
 In JupyterLab, **Run All** executes folded cells as well as visible ones.
 The fold only changes what you see.
 
+The notebook metadata field ``sccs_execution`` records the environment and
+input checksums used for the displayed results. Compare ``scCS_tree`` and
+``benchmarks_tree`` with ``git rev-parse HEAD:scCS HEAD:benchmarks``
+in a clean checkout to check the code behind the examples. Keep your
+own environment record and outputs when rerunning a notebook.
+
 First analysis
 --------------
 

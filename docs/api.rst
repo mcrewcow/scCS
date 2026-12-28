@@ -42,6 +42,42 @@ estimates from scVelo, UniTVelo, RegVelo and other packages.
 Use ``result.affinity_defined`` when summarizing conditional affinity and report
 reach and coverage separately. Scientific definitions are in :doc:`metrics`.
 
+Refitting a scorer
+------------------
+
+An explicit transition matrix is copied at fit time. Changing the caller's
+array later leaves the fit and its sensitivity analysis unchanged. Pass
+a new matrix to use a different graph. Allow space for the saved copy,
+particularly for dense arrays.
+
+In instantaneous mode, calling ``scorer.fit(min_transition_coverage=0.5)``
+updates eligibility on the existing graph. Reusing a projection keeps
+omitted settings. A new graph starts with the default coverage threshold
+of 0.05 and normalization of retained mass enabled unless you override
+them. Projected vectors supplied directly have no graph coverage test.
+
+Reading a saved analysis
+------------------------
+
+Calling ``scorer.score()`` writes the result to the input AnnData by
+default. For a future-fate fit, the following example reads the anchor
+cell IDs of the first selected fate. The same lookup works after reopening
+the exported H5AD.
+
+.. code-block:: python
+
+   model = adata.uns["sccs_v08"]["future_fate"]
+   keys = dict(zip(model["outcome_names"], model["anchor_keys"]))
+   fate = model["fate_names"][0]
+   anchor_ids = model["anchor_cell_ids"][keys[fate]]
+
+In 1.0.3, ``outcome_names`` keeps each original label and ``anchor_keys``
+identifies its HDF5 entry. This preserves names such as ``A/B`` and
+``A%2FB`` as distinct fates. Earlier files can lack ``anchor_keys``.
+The same keys apply to ``anchor_state_indices`` and to diagnostics for
+the selected fates. Exporting a refit without competitors removes the
+previous ``sccs_competing_outcome_probability`` matrix from ``adata.obsm``.
+
 Condition workflow
 ------------------
 

@@ -35,12 +35,21 @@ transient state,
 
    H_i = \gamma\sum_j P^*_{ij}H_j.
 
-Partitioning the absorbing chain into transient-to-transient block :math:`Q`
-and transient-to-anchor block :math:`R` gives
+Let :math:`T` index transient cells and :math:`B` index anchor cells.
+Write :math:`Q=P^*_{TT}` and :math:`P^*_{TB}` for the two transition
+blocks out of transient cells. Each row of :math:`A_B` assigns an anchor
+to its outcome. The matrix :math:`R` in the diagram sums direct transition
+probabilities over anchors belonging to the same outcome.
 
 .. math::
 
-   (I-\gamma Q)H_T = \gamma R.
+   R = P^*_{TB} A_B, \qquad
+   (I-\gamma Q)H_T = \gamma R = \gamma P^*_{TB} A_B.
+
+For example, if a cell sends probabilities 0.2 and 0.3 to two anchors
+of the same fate, its direct contribution to that outcome is
+:math:`0.5\gamma`. There is one column of :math:`H_T` per outcome,
+including any explicit competitor.
 
 scCS uses sparse direct solution for modest graphs and sparse fixed-point
 iteration for large graphs. The unresolved probability is
@@ -59,8 +68,8 @@ Discounted Fate Reach is
 
    R_i = \sum_f p_{if}.
 
-Conditional Fate Affinity is defined when :math:`R_i` exceeds the configured
-minimum reach:
+Conditional Fate Affinity is defined when :math:`R_i` is at least the configured
+minimum reach.
 
 .. math::
 
@@ -93,11 +102,18 @@ Let :math:`s_i` be the supplied ordering. The one-step selected-path coverage is
 
    c_i = \sum_{j\in S}P_{ij}.
 
-Conditioning transitions on remaining inside the selected furcation gives
+For a selected cell, condition the next step on staying inside the
+furcation. When the retained mass is at or below floating-point machine
+epsilon :math:`\varepsilon`, the implementation uses a self-loop.
 
 .. math::
 
-   \widetilde{P}_{ij}=\frac{P_{ij}}{c_i},\qquad j\in S.
+   \widetilde{P}_{ij} =
+   \begin{cases}
+   P_{ij}/c_i & c_i > \varepsilon,\\
+   \mathbf{1}\{j=i\} & c_i \leq \varepsilon,
+   \end{cases}
+   \qquad j\in S.
 
 Signed Ordering Flux is
 
@@ -109,6 +125,12 @@ Positive :math:`g_i` is forward, negative :math:`g_i` is retrograde, and values
 near zero may represent stationary, mixed, turning, or loop-like motion. The
 support-weighted flux :math:`c_ig_i` is also available when outside-path mass
 should reduce the contribution.
+
+The fallback gives zero flux when no supported next step remains. A cell
+can still leave the selected set and return to reach an anchor on the
+full graph. For example, a path that does this in exactly two steps with
+probability one has :math:`c_i=0` and :math:`g_i=0` but reach
+:math:`(64/65)^2 \approx 0.9695` at horizon 64.
 
 Endpoint anchors
 ----------------

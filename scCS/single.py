@@ -47,6 +47,13 @@ from .scoring_embedding import ScoringEmbeddingResult, build_scoring_embedding
 from .transitions import get_scvelo_transition_matrix
 
 
+def _copy_transition_matrix(matrix):
+    """Keep the supplied graph independent of later edits by the caller."""
+    if sparse.issparse(matrix):
+        return matrix.copy()
+    return np.array(matrix, copy=True)
+
+
 class SingleScorer:
     """Quantify commitment at one manually annotated furcation.
 
@@ -558,6 +565,14 @@ class SingleScorer:
     # Direct transition projection
     # ------------------------------------------------------------------
 
+    def _resolve_transition_matrix(self, matrix):
+        # Retain the original row masses, including empty rows, for mode changes.
+        if matrix is not None:
+            return _copy_transition_matrix(matrix)
+        if self._transition_matrix is not None:
+            return self._transition_matrix
+        return get_scvelo_transition_matrix(self.adata)
+
     def project_velocity(
         self,
         transition_matrix=None,
@@ -567,26 +582,22 @@ class SingleScorer:
     ) -> "SingleScorer":
         """Project full-graph transitions into the scientific star."""
         self._check_embedding()
-        matrix = transition_matrix
-        if matrix is None:
-            matrix = self._transition_matrix
-        if matrix is None:
-            matrix = get_scvelo_transition_matrix(self.adata)
-
-        self._transition_matrix = matrix
-        self._vectors_loaded = False
-        self._projection_result = project_transition_velocity(
+        matrix = self._resolve_transition_matrix(transition_matrix)
+        projection = project_transition_velocity(
             matrix,
             self._embedding_result.coordinates,
             selected_indices=self._embedding_result.selected_indices,
             renormalize_retained=renormalize_retained,
             min_coverage=min_transition_coverage,
         )
+        self._transition_matrix = matrix
+        self._vectors_loaded = False
+        self._projection_result = projection
+        self._scoring_mode = "instantaneous"
         self._result = None
         self._fitted = False
 
         if verbose:
-            projection = self._projection_result
             print(
                 f"[scCS] Projected velocity defined for "
                 f"{int(projection.velocity_defined.sum())}/{len(projection.velocity_defined)} "
@@ -978,6 +989,7 @@ class SingleScorer:
         n = len(vectors)
         self._vectors_loaded = True
         self._transition_matrix = None
+        self._scoring_mode = "instantaneous"
         self._projection_result = ProjectionResult(
             velocity=vectors.copy(),
             retained_transition_mass=np.ones(n),
@@ -1028,11 +1040,7 @@ class SingleScorer:
         guessed competing terminal state.
         """
         self._check_embedding()
-        matrix = transition_matrix
-        if matrix is None:
-            matrix = self._transition_matrix
-        if matrix is None:
-            matrix = get_scvelo_transition_matrix(self.adata)
+        matrix = self._resolve_transition_matrix(transition_matrix)
         result = score_future_fate(
             self.furcation,
             self._embedding_result,
@@ -1071,8 +1079,8 @@ class SingleScorer:
         aligned_probability: float = 0.90,
         magnitude_scaler: Optional[MagnitudeScaler] = None,
         magnitude_fit_population: str = "root",
-        renormalize_retained: bool = True,
-        min_transition_coverage: float = 0.05,
+        renormalize_retained: Optional[bool] = None,
+        min_transition_coverage: Optional[float] = None,
         committed_strength_threshold: float = 0.25,
         committed_specificity_threshold: float = 0.25,
         verbose: bool = True,
@@ -1086,6 +1094,7 @@ class SingleScorer:
             velocity workflow such as scVelo, UniTVelo or RegVelo. Align both
             axes to the full AnnData observation order, with source cells in
             rows. Convert cell-by-gene velocities to transitions upstream.
+            The scorer keeps a copy. Supply a new matrix to change the graph.
         scoring_mode
             ``"instantaneous"`` retains the transition-pushforward and
             cosine-softmax model. ``"future_fate"`` uses discounted hitting
@@ -1093,6 +1102,12 @@ class SingleScorer:
         future_fate_options
             Keyword arguments forwarded to :meth:`fit_future_fate`. This keeps
             mode-specific parameters out of the established instantaneous API.
+        renormalize_retained, min_transition_coverage
+            For instantaneous scoring, normalize the retained mass (default
+            True) and require this fraction of outgoing mass (default 0.05).
+            On the same projection, omitted settings retain their previous
+            values and changed settings trigger a new projection. These
+            settings do not apply to directly loaded velocity vectors.
         """
         mode = str(scoring_mode)
         if mode not in {"instantaneous", "future_fate"}:
@@ -1107,12 +1122,20 @@ class SingleScorer:
                 "future_fate_options may only be supplied when scoring_mode='future_fate'."
             )
         self._check_embedding()
-        needs_projection = (
-            self._projection_result is None
-            or transition_matrix is not None
-            or self._scoring_mode != "instantaneous"
-        )
-        if needs_projection:
+        projection = self._projection_result
+        if transition_matrix is not None or self._scoring_mode != "instantaneous":
+            projection = None
+        if renormalize_retained is None:
+            renormalize_retained = True if projection is None else projection.renormalized
+        if min_transition_coverage is None:
+            min_transition_coverage = 0.05 if projection is None else projection.min_coverage
+        if projection is None or (
+            not self._vectors_loaded
+            and (
+                projection.renormalized != renormalize_retained
+                or projection.min_coverage != min_transition_coverage
+            )
+        ):
             self.project_velocity(
                 transition_matrix=transition_matrix,
                 renormalize_retained=renormalize_retained,
@@ -1233,10 +1256,13 @@ class SingleScorer:
         import pandas as pd
         from scipy.special import rel_entr
 
+        # The fitted operator also protects sensitivity runs on legacy saves
+        # whose raw matrix may have been edited independently of the fit.
+        fitted_graph = baseline.transition_normalization.matrix
         for horizon in horizons:
             for quantile in quantiles:
                 candidate = score_future_fate(
-                    self.furcation, self._embedding_result, self._transition_matrix,
+                    self.furcation, self._embedding_result, fitted_graph,
                     effective_horizon=horizon, anchor_quantile=quantile,
                     min_anchor_cells=baseline.min_anchor_cells,
                     competing_outcomes=competing or None, min_reach=baseline.min_reach,

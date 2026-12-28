@@ -38,6 +38,13 @@ label occurs in multiple conditions. Each condition and label combination
 counts as a separate unit. Check the actual sample identities before
 testing. Paired or repeated-measure designs require a different analysis.
 
+scCS uses the condition and sample as a pair for graph blocking. For
+example, condition ``A::B`` with sample ``C`` stays separate from
+condition ``A`` with sample ``B::C``. The replicate table preserves
+``condition`` and ``replicate_label``. Use those columns for joins.
+Treat ``replicate_id`` as a single identifier, since labels containing
+delimiters may be encoded.
+
 Choose distinct fate names that produce distinct replicate columns.
 For example, ``a::b`` and ``a__b`` would both encode as ``a__b``.
 Replicate-aware scorers reject ambiguous names before aggregation.

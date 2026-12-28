@@ -30,6 +30,7 @@ import pandas as pd
 from scipy import sparse
 from scipy.stats import rankdata, t as student_t
 
+from ._replicates import qualified_replicate_ids
 from .metrics import resolve_metric
 from .pipeline import FurcationScoreResult
 
@@ -278,36 +279,29 @@ def _aggregate_replicates(
 ) -> tuple[np.ndarray, pd.DataFrame]:
     if replicate_key not in obs:
         raise KeyError(f"replicate_key {replicate_key!r} is missing from adata.obs.")
-    replicate = obs[replicate_key].astype(str)
-    if replicate.isna().any() or (replicate == "nan").any():
+    if obs[replicate_key].isna().any():
         raise ValueError("replicate_key contains missing values.")
+    replicate = obs[replicate_key].astype(str)
     if condition_key is not None:
         if condition_key not in obs:
             raise KeyError(
                 f"condition_key {condition_key!r} is missing from adata.obs."
             )
+        if obs[condition_key].isna().any():
+            raise ValueError("condition_key contains missing values.")
         condition = obs[condition_key].astype(str)
-        unit = condition + "::" + replicate
+        unit = qualified_replicate_ids(condition, replicate)
     else:
         condition = pd.Series("single_condition", index=obs.index, dtype=str)
         unit = replicate
-    unit_values = unit.to_numpy(dtype=str)
-    levels = pd.Index(pd.unique(unit_values))
-    group_index = levels.get_indexer(unit_values)
-    metadata_rows = []
-    for level_index, level in enumerate(levels):
-        mask = group_index == level_index
-        conditions = pd.unique(condition.to_numpy(dtype=str)[mask])
-        if len(conditions) != 1:
-            raise ValueError(f"Replicate unit {level!r} spans multiple conditions.")
-        metadata_rows.append(
-            {
-                "replicate_unit": str(level),
-                "condition": str(conditions[0]),
-                "n_cells": int(mask.sum()),
-            }
-        )
-    return group_index.astype(int), pd.DataFrame(metadata_rows)
+    group_index, levels = pd.factorize(unit, sort=False)
+    return group_index, pd.DataFrame(
+        {
+            "replicate_unit": levels,
+            "condition": condition.loc[~unit.duplicated()].to_numpy(),
+            "n_cells": np.bincount(group_index),
+        }
+    )
 
 
 def _aggregate_vector(
@@ -497,27 +491,19 @@ def get_commitment_associated_genes(
         # Filter low-cell replicate units before any expression or outcome
         # aggregation.  This prevents unstable one- or two-cell means from
         # being treated as equally reliable biological units.
-        if condition_key is not None:
-            if condition_key not in selected_obs:
-                raise KeyError(
-                    f"condition_key {condition_key!r} is missing from adata.obs."
-                )
-            unit_labels = (
-                selected_obs[condition_key].astype(str)
-                + "::"
-                + selected_obs[replicate_key].astype(str)
-            )
-        else:
-            unit_labels = selected_obs[replicate_key].astype(str)
-        unit_counts = unit_labels.value_counts(sort=False)
-        excluded = unit_counts[unit_counts < int(min_cells_per_replicate)]
-        excluded_replicate_units = [
-            {"replicate_unit": str(name), "n_cells": int(count)}
-            for name, count in excluded.items()
-        ]
-        keep_cells = unit_labels.isin(
-            unit_counts[unit_counts >= int(min_cells_per_replicate)].index
-        ).to_numpy()
+        groups, replicate_metadata = _aggregate_replicates(
+            selected_obs,
+            replicate_key=replicate_key,
+            condition_key=condition_key,
+        )
+        keep_units = replicate_metadata["n_cells"].to_numpy() >= int(min_cells_per_replicate)
+        excluded_replicate_units = replicate_metadata.loc[
+            ~keep_units, ["replicate_unit", "n_cells"]
+        ].to_dict("records")
+        keep_cells = keep_units[groups]
+        # Keep first-appearance order and close gaps left by excluded groups.
+        groups = np.cumsum(keep_units)[groups[keep_cells]] - 1
+        replicate_metadata = replicate_metadata.loc[keep_units].reset_index(drop=True)
         selected_rows = selected_rows[keep_cells]
         selected_obs = selected_obs.iloc[np.flatnonzero(keep_cells)].copy()
         population_outcomes = {
@@ -529,11 +515,6 @@ def get_commitment_associated_genes(
                 f"contains {len(selected_rows)} cells; need {min_cells}."
             )
 
-        groups, replicate_metadata = _aggregate_replicates(
-            selected_obs,
-            replicate_key=replicate_key,
-            condition_key=condition_key,
-        )
         unit_count = len(replicate_metadata)
         if unit_count < min_replicates:
             raise ValueError(

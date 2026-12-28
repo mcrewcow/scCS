@@ -523,6 +523,14 @@ def _future_status(
     return status
 
 
+def _anchor_key(name: str) -> str:
+    """Keep each outcome in one HDF5 path component, even for labels like A/B."""
+    if name in {".", ".."}:
+        return "%2E" * len(name)
+    # Escape literal percent signs first so A%2FB remains distinct from A/B.
+    return name.replace("%", "%25").replace("/", "%2F")
+
+
 @dataclass(frozen=True)
 class FutureFateScoreResult:
     """Cell-level discounted future-fate result for one supervised furcation."""
@@ -794,7 +802,14 @@ class FutureFateScoreResult:
     def write_to_adata(
         self, adata, *, metadata_key: str = "sccs_v08", compact_metadata: bool = False
     ) -> None:
-        """Write full-length future-fate outputs and reproducibility metadata."""
+        """Write full-length future-fate outputs and reproducibility metadata.
+
+        In ``adata.uns[metadata_key]["future_fate"]``, ``outcome_names`` retains
+        the original labels. The parallel ``anchor_keys`` list gives their HDF5
+        keys for ``anchor_state_indices``, ``anchor_cell_ids`` and the supervised
+        fates in ``anchor_diagnostics``. This preserves labels containing slashes
+        or literal percent signs across H5AD round trips.
+        """
         self.embedding.write_to_adata(
             adata, metadata_key=metadata_key, compact_metadata=compact_metadata
         )
@@ -824,6 +839,8 @@ class FutureFateScoreResult:
             adata.obsm["sccs_competing_outcome_probability"] = full_matrix(
                 self.competing_probability, self.competing_probability.shape[1]
             )
+        else:
+            adata.obsm.pop("sccs_competing_outcome_probability", None)
         adata.obs["sccs_affinity_defined"] = full_vector(
             self.affinity_defined, fill=False, dtype=bool
         )
@@ -856,6 +873,7 @@ class FutureFateScoreResult:
         metadata = dict(adata.uns.get(metadata_key, {}))
         metadata["version"] = VERSION
         metadata["scoring_mode"] = "future_fate"
+        anchor_keys = [_anchor_key(name) for name in self.outcome_names]
         metadata["future_fate"] = {
             "effective_horizon": int(self.effective_horizon),
             "gamma": self.effective_horizon / (self.effective_horizon + 1.0),
@@ -865,9 +883,10 @@ class FutureFateScoreResult:
             "max_iter": self.max_iter,
             "direct_max_states": self.direct_max_states,
             "undefined_affinity_policy": "NaN; conditional summaries use defined cells; RC=0",
+            "anchor_keys": anchor_keys,
             "anchor_state_indices": {
-                name: np.flatnonzero(self.outcome_anchor_mask[:, j])
-                for j, name in enumerate(self.outcome_names)
+                key: np.flatnonzero(self.outcome_anchor_mask[:, j])
+                for j, key in enumerate(anchor_keys)
             },
             "transition_fingerprint": self.graph_fingerprint,
             "solver": self.solver,
@@ -881,7 +900,7 @@ class FutureFateScoreResult:
             "fate_names": list(self.fate_names),
             "outcome_names": list(self.outcome_names),
             "anchor_diagnostics": {
-                str(row["fate"]): {
+                _anchor_key(str(row["fate"])): {
                     key: value for key, value in row.items() if key != "fate"
                 }
                 for row in self.anchor_diagnostics
@@ -905,8 +924,8 @@ class FutureFateScoreResult:
                     source_ids
                 ).astype(str)
             metadata["future_fate"]["anchor_cell_ids"] = {
-                name: np.asarray(source_ids)[self.outcome_anchor_mask[:, j]].astype(str)
-                for j, name in enumerate(self.outcome_names)
+                key: np.asarray(source_ids)[self.outcome_anchor_mask[:, j]].astype(str)
+                for j, key in enumerate(anchor_keys)
             }
         if compact_metadata:
             for key in ("source_observation_ids", "selected_cell_ids", "progression_values"):
