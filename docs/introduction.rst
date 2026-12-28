@@ -1,28 +1,19 @@
 Introduction
 ============
 
-scCS is a supervised framework for quantifying cell-fate commitment at a
-biologically annotated furcation. It is designed for analyses in which the
-researcher already has a justified root population, two or more candidate fate
-populations, a continuous ordering, and an RNA-velocity transition graph.
+Which endocrine cell type is a pancreatic progenitor most likely to
+reach? Is it moving forward in latent time? scCS uses an RNA-velocity
+graph to answer these questions separately for each cell.
 
 .. image:: _static/scCS_overview.png
    :alt: Overview of the scCS workflow
    :align: center
    :width: 100%
 
-What question does scCS answer?
--------------------------------
-
-scCS asks:
-
-   Given a supplied root and candidate fates, which futures are supported by
-   the velocity graph, how resolved is each cell's future, and is the cell
-   moving forward or backward along the supplied biological ordering?
-
-scCS does not discover topology, choose terminal states, replace RNA velocity,
-or claim that every annotated fate is a monotonic outward trajectory. It makes
-the supervised assumptions explicit and then quantifies their consequences.
+You supply the starting population, the candidate fates and a continuous
+ordering of cells. The star plot places the starting population in the
+center and each fate on a separate arm. The original graph determines
+how the cells connect.
 
 Required inputs
 ---------------
@@ -55,30 +46,30 @@ the expected dimensions and a worked example.
      - Enables replicate-first PairScorer or MultiScorer inference
      - Genuine biological metadata
 
-Core outputs
-------------
+Reading the scores
+------------------
 
-The recommended graph-based mode is **Discounted Future-Fate Propagation
-(DFFP)**. It separates quantities that are often collapsed into one vague
-"commitment score":
-
-* **Conditional Fate Affinity (CFA):** relative future identity among the supplied fates;
-* **Discounted Fate Reach (DFR):** probability resolved into any supplied fate;
-* **Future-Fate Specificity (FFS):** decisiveness of the conditional fate distribution;
-* **Resolved Commitment (RC):** DFR multiplied by FFS;
-* **Unresolved Future Probability (UFP):** probability not assigned before geometric stopping;
-* **Signed Ordering Flux (SOF):** expected forward or retrograde movement along the ordering.
+Discounted Future-Fate Propagation (DFFP) estimates how often paths on the
+graph reach each fate before stopping. The :doc:`metrics` page explains
+each score and gives the corresponding Python names.
 
 .. image:: _static/metric_interpretation.png
    :alt: Interpretation of reach, specificity, and signed progression
    :align: center
    :width: 70%
 
-A cell can have strong CFA for a fate and negative SOF. That means the cell's
-future identity remains associated with that fate while its local motion is
-retrograde. Turning Alpha, loop-like Epsilon, unusual Delta, and retrograde Gut
-are therefore interpretable outcomes rather than errors that must be forced
-outward.
+Worked interpretation
+---------------------
+
+Consider a progenitor with a 0.55 probability of reaching any of four
+pancreatic fates. Among paths that reach a fate, 75% reach Beta, 10% Alpha,
+10% Epsilon and 5% Delta. The overall probability of reaching Beta is
+therefore 0.55 × 0.75 = 0.4125.
+
+This distribution gives a specificity of about 0.404 and resolved
+commitment of about 0.222. If the cell's signed ordering flux is −0.03,
+its immediate motion is backward along the ordering even though Beta
+remains the most likely destination.
 
 Which scorer should I use?
 --------------------------
@@ -106,42 +97,9 @@ separately from the libraries that represent each condition.
 Which scoring mode should I use?
 --------------------------------
 
-``scoring_mode="future_fate"`` is recommended when the main question is future
-identity and resolution. It propagates probability on the original velocity
-graph and does not manufacture a scientific star-space velocity vector.
+Use ``scoring_mode="future_fate"`` for the probability of reaching an
+endpoint. The default ``scoring_mode="instantaneous"`` measures the
+direction of the next step on the star. The :doc:`five-state example
+<tutorials/07_method_selection>` shows how the two answers can differ.
 
-``scoring_mode="instantaneous"`` asks where immediate transition-induced motion
-points in the supervised geometry. It is useful for local direction and
-visualization diagnostics, but it answers a different question.
-
-Recommended workflow
---------------------
-
-#. Inspect the native velocity field in the original manifold.
-#. Define and justify the root and candidate fates.
-#. Choose and validate a continuous ordering.
-#. Run scCS preflight diagnostics.
-#. Fit DFFP and inspect CFA, DFR, FFS, RC, UFP, and SOF.
-#. Test horizon and anchor sensitivity.
-#. Inspect anchor quality and selected-path coverage.
-#. Perform downstream gene analysis or replicate-aware condition inference.
-#. Export the fitted metrics, metadata, figures, and sensitivity results.
-
-Worked interpretation
----------------------
-
-Suppose a cell has CFA ``[Alpha=0.10, Beta=0.75, Delta=0.05,
-Epsilon=0.10]``, DFR ``0.55``, FFS ``0.68``, and SOF ``-0.03``.
-
-* Beta is the dominant supervised future.
-* Only 55% of discounted probability reaches a supplied fate, so the future is not fully resolved.
-* The fate distribution is fairly specific, but not deterministic.
-* RC is ``0.55 × 0.68 = 0.374``.
-* Negative SOF indicates retrograde motion along the supplied ordering; it does not erase the Beta future association.
-
-Where to go next
-----------------
-
-Read :doc:`mathematical_framework` for the equations, :doc:`quickstart` for the
-minimal API workflow, :doc:`method_selection` for the alternatives evaluated,
-and :doc:`tutorials` for complete pancreas and Schwann analyses.
+Try the :doc:`quickstart` with the pancreas dataset.

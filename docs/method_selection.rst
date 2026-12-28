@@ -1,16 +1,13 @@
 Choosing an scCS analysis
 =========================
 
-Start with a root, two or more candidate fates and a directed transition
-graph. Follow Figure 5 from top to bottom. You can select the image to zoom in.
+The number of conditions determines which scorer to use. The number of
+independent samples determines which comparisons you can test.
 
 .. figure:: _static/choosing-an-sccs-analysis.png
-   :alt: Figure 5. Six decisions for an scCS analysis, described in the steps below.
+   :alt: Choosing a scorer, ordering, graph and outputs for an scCS analysis.
    :width: 100%
    :align: center
-
-   Figure 5 from the scCS manuscript. The study design determines which
-   comparisons you can make and how to interpret them.
 
 From study design to results
 ----------------------------
@@ -37,59 +34,24 @@ From study design to results
    Report reach and the fraction of cells with defined affinity before
    comparing groups. For gene and pathway questions, see :doc:`downstream_analysis`.
 
-**Example.** The :doc:`developing retina study <tutorials/25_clark_fetal_retina_multiscorer>`
+The :doc:`developing retina study <tutorials/25_clark_fetal_retina_multiscorer>`
 has six libraries across four ages. Choose MultiScorer for the four ages.
 E12 and E16 each have one library, so the comparison across all ages is
 descriptive. Adding cells to either library would leave the number of
 independent units unchanged.
 
-Why not transform UMAP arrows directly?
----------------------------------------
+How the graph affects the score
+---------------------------------
 
-UMAP is nonlinear and does not provide a unique invertible Jacobian for
-transporting gene-space velocity vectors into a supervised star. scVelo instead
-uses transition-weighted displacements in the target embedding. That projection
-is useful display quality control but is not a scientific definition of fate
-commitment.
+The star gives each annotated fate its own arm. Rebuilding the neighbors
+on that layout would make cells with the same annotation look close by
+construction. Instead, scCS follows the transitions in the original graph.
+The arrows on the star show how those transitions look in the new layout.
 
-Alternatives evaluated
-----------------------
+A cell can leave the selected branches and return. Counting every exit as
+permanent would miss these paths. Following the graph indefinitely can
+also be misleading if distant outcomes become reachable only after many
+steps. DFFP makes long paths progressively less likely to contribute.
 
-**Fixed-vertex instantaneous pushforward.** Exact for the simplified simplex,
-but collapses curvature and long-term reachability. Retained as
-``scoring_mode="instantaneous"``.
-
-**Continuous straight branches.** Improves cell display but still reduces each
-fate to one ray and cannot retain loops or turns.
-
-**Regraphing on scCS coordinates.** Circular: annotations define the geometry,
-which defines neighbors, which then appear to validate the annotations. Root
-fate magnitude collapses and terminal entropy becomes artificially axial.
-
-**Local trajectory frames.** Theoretically flexible, but requires trajectory
-smoothing, local tangent estimation, regularization, and choices for overlapping
-or looping paths.
-
-**First-exit absorption.** Measures selected-path containment but incorrectly
-makes temporary excursions irreversible.
-
-**Unlimited absorption.** Allows return, but in connected finite graphs it can
-assign nearly every state to a selected anchor after biologically irrelevant
-long-time mixing.
-
-Selected formulation
---------------------
-
-DFFP solves
-
-.. math::
-
-   H_i=\gamma\sum_jP^*_{ij}H_j,
-   \qquad \gamma=\frac{h}{h+1},
-
-with fixed anchor boundary values. It preserves the original graph, allows
-leave-and-return paths, keeps unresolved probability explicit, and stabilizes
-before unlimited mixing. See :doc:`mathematical_framework` for the complete
-derivation. The :doc:`five-state example <tutorials/07_method_selection>`
-shows how a path that leaves the selected furcation and returns changes
-the predicted probability of reaching an endpoint.
+The :doc:`five-state example <tutorials/07_method_selection>` compares
+these choices. See :doc:`mathematical_framework` for the derivation.

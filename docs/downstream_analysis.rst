@@ -1,9 +1,8 @@
 Downstream analysis
 ===================
 
-scCS downstream analysis begins only after the supervised topology, ordering,
-velocity graph, anchor diagnostics, and future-fate sensitivity checks are
-acceptable.
+The :doc:`pancreas and Schwann examples <tutorials_downstream>` relate
+gene expression to the scores from a fitted model.
 
 Expression on the star
 ----------------------
@@ -41,21 +40,6 @@ variation in future-fate commitment within the root.
 Enrichment
 ----------
 
-``run_commitment_enrichment`` accepts a local mapping or GMT file. Local gene
-sets and an assay-specific background are preferred for publication-grade
-reproducibility. Remote Enrichr libraries are optional and can change over time.
-
-Interpretation order
---------------------
-
-A defensible downstream analysis reports:
-
-#. velocity model and selected topology;
-#. ordering and its validation;
-#. DFFP parameters and anchor diagnostics;
-#. CFA, DFR, FFS, RC, UFP, and SOF;
-#. candidate genes or markers;
-#. gene-set source, background, and enrichment thresholds;
-#. biological replicate unit for any inferential claim.
-
-See the pancreas and Schwann downstream-analysis tutorials for complete examples.
+``run_commitment_enrichment`` accepts a local mapping or GMT file.
+Use the genes eligible for testing as the background. Save a local copy
+of the gene sets so you can repeat the analysis if an online library changes.

@@ -4,14 +4,13 @@ scCS documentation
 .. meta::
    :description: scCS quantifies cell-fate commitment on RNA-velocity graphs. Learn to score annotated trajectories and compare conditions with SingleScorer, PairScorer and MultiScorer.
 
-**scCS** quantifies supervised cell-fate commitment at a manually annotated
-furcation. It combines an RNA-velocity transition graph, a continuous ordering,
-and user-supplied root and fate annotations while keeping scientific dynamics
-separate from the standardized root-plus-star display.
+**scCS** measures cell-fate commitment on an RNA-velocity graph. Start
+with a progenitor population and two or more possible fates. The scores
+describe which fates each cell can reach and how it moves along an
+ordering such as latent time.
 
-Start with the :doc:`analysis decision guide <method_selection>` to choose
-a scorer, ordering and graph for your study. Then follow :doc:`quickstart`
-or run the :doc:`pancreas and Schwann examples <tutorials_single>`.
+Try the :doc:`pancreas example <quickstart>` or
+:doc:`choose a scorer for your study <method_selection>`.
 
 .. toctree::
    :maxdepth: 2
@@ -22,11 +21,10 @@ or run the :doc:`pancreas and Schwann examples <tutorials_single>`.
    installation
    quickstart
    concepts
-   terminology
 
 .. toctree::
    :maxdepth: 2
-   :caption: Mathematical and methodological foundations
+   :caption: Methods
 
    mathematical_framework
    metrics
@@ -39,7 +37,6 @@ or run the :doc:`pancreas and Schwann examples <tutorials_single>`.
    diagnostics
    condition_inference
    downstream_analysis
-   scalability
    limitations
 
 .. toctree::
@@ -55,7 +52,7 @@ or run the :doc:`pancreas and Schwann examples <tutorials_single>`.
    tutorials_practical
    tutorials_methods
    tutorials_downstream
-   tutorials_scalability
+   scalability
    tutorials_validation
 
 .. toctree::

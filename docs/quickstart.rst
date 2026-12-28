@@ -1,8 +1,7 @@
 Quick start
 ===========
 
-This page shows the minimum future-fate workflow. Read :doc:`introduction` for
-conceptual orientation and :doc:`mathematical_framework` for the equations.
+Estimate which endocrine fates pancreatic progenitors can reach.
 
 Prepare the data
 ----------------
@@ -75,8 +74,8 @@ reports forward or retrograde motion.
 Check sensitivity
 -----------------
 
-Repeat the fit across plausible effective horizons and anchor quantiles. Inspect
-``result.anchor_diagnostics_frame()`` and compare per-cell CFA across fits.
+Repeat the fit across plausible effective horizons and anchor quantiles. See
+:doc:`diagnostics` for a short example.
 The :doc:`sensitivity analysis <tutorials/09_package_decision_reproduction>`
 shows how to quantify agreement between fits.
 

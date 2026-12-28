@@ -1,0 +1,2 @@
+n_cells,workload,status,elapsed_seconds,cells_per_second,rss_before_gb,rss_after_gb,estimated_gb,checksum,min_reach,n_defined_affinity,n_undefined_affinity
+200000000,cellwise_DFFP_metrics,MEASURED,20.883066979999967,9577137.313764451,0.198516736,17.999126528,17.71,1.1859991740000677,1e-06,199999786,214

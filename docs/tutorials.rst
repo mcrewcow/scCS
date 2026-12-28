@@ -7,13 +7,6 @@ Read the figures and tables here, or follow the :doc:`installation` and
 Expand **Preparation code** or **Export code** to see the hidden lines.
 On pages with multiple folded cells, the first control opens them all.
 In JupyterLab, **Run All** executes folded cells as well as visible ones.
-The fold only changes what you see.
-
-The notebook metadata field ``sccs_execution`` records the environment and
-input checksums used for the displayed results. Compare ``scCS_tree`` and
-``benchmarks_tree`` with ``git rev-parse HEAD:scCS HEAD:benchmarks``
-in a clean checkout to check the code behind the examples. Keep your
-own environment record and outputs when rerunning a notebook.
 
 First analysis
 --------------
@@ -61,6 +54,14 @@ Further questions
 * **How robust are the results?** The :doc:`validation examples
   <tutorials_validation>` test abundance, reach, reversible dynamics,
   uncertainty and agreement with CellRank.
-* **How much memory do I need?** Start with the standard
-  :doc:`scalability benchmark <tutorials/12_scalability_no_chunking>`
+* **How much memory do I need?** Start with the
+  :doc:`scalability benchmark <scalability>`
   before attempting larger workloads.
+
+Reproducing a figure
+--------------------
+
+The notebook metadata field ``sccs_execution`` records the environment and
+input checksums. To check the code version, compare ``scCS_tree`` and
+``benchmarks_tree`` with ``git rev-parse HEAD:scCS HEAD:benchmarks``
+in a clean checkout.

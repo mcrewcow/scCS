@@ -1,20 +1,31 @@
 Condition inference
 ===================
 
-PairScorer and MultiScorer fit one pooled model and summarize outcomes by
-biological replicate. The future-fate aliases can be used directly:
+PairScorer and MultiScorer fit a shared model and compare biological
+replicates. The example below uses Schwann cell annotations and assumes
+that your fitted ``adata`` has two conditions in ``condition`` and
+independent sample IDs in ``sample_id``. For a runnable example with
+simulated groups, see :doc:`Tutorial 04 <tutorials/04_schwann_pair_scorer>`.
 
 .. code-block:: python
 
-   pair.compare_conditions(
-       metric="future_fate_affinity",
-       fate="ChC",
-   )
+   import scCS
 
-   pair.compare_conditions(metric="future_fate_reach")
-   pair.compare_conditions(metric="future_fate_specificity")
-   pair.compare_conditions(metric="reach_supported_specificity")
-   pair.compare_conditions(metric="signed_progression")
+   pair = scCS.PairScorer(
+       adata,
+       root="Common Progenitor",
+       branches=["Gut", "Gut neuron", "ChC"],
+       obs_key="cell_type_new",
+       condition_obs_key="condition",
+       replicate_obs_key="sample_id",
+   )
+   pair.build_embedding(ordering_metric="inverse_cytotrace_pseudotime")
+   pair.fit(scoring_mode="future_fate")
+   results = pair.score_all_conditions(population="root")
+   pair.compare_conditions(results, metric="future_fate_affinity", fate="ChC")
+
+To compare reach across the same samples, use
+``pair.compare_conditions(results, metric="future_fate_reach")``.
 
 Replicate-first inference
 -------------------------
