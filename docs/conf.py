@@ -56,7 +56,7 @@ templates_path = ["_templates"]
 nbsphinx_execute = "never"
 nbsphinx_allow_errors = False
 
-# Keep the previous checkpoint URL useful for bookmarks and published links.
+# Preserve bookmarks when a page moves.
 html_extra_path = ["_redirects"]
 
 
@@ -65,6 +65,7 @@ def _fold_preparation(app, doctree, docname):
     if app.builder.format != "html" or not docname.startswith("tutorials/"):
         return
     import json
+    from html import escape
     from docutils import nodes
     from sphinx.errors import SphinxError
 
@@ -88,8 +89,11 @@ def _fold_preparation(app, doctree, docname):
         position = parent.index(block)
         source = "".join(cell["source"])
         label = "Preparation code" if source.startswith(("import ", "from ")) else "Export code"
+        custom = cell["metadata"].get("sccs_label")
+        label = escape(custom or label)
+        marker = " data-custom-label" if custom else ""
         opening = (
-            '<details class="sccs-prep"><summary>'
+            f'<details class="sccs-prep"{marker}><summary>'
             f'{label}<span class="sccs-step">Cell {cell["execution_count"]}</span>'
             '</summary>'
         )

@@ -49,10 +49,12 @@ changes as altered biological fate preference.
 Large-input allocation scope
 ----------------------------
 
-The scalability examples measure numerical transforms and synthetic sparse
-solves. They exclude AnnData duplication, identifier arrays, score export and
-RNA-velocity preprocessing. They do not establish an end-to-end 200M-cell
-biological workflow. Build with ``cache_subset=False`` and use
+The :doc:`scalability tutorial <tutorials/12_scalability_no_chunking>`
+measures score calculation and a sparse graph solve on synthetic data.
+Memory use on real data also depends on AnnData copies, cell identifiers,
+score export and RNA-velocity preprocessing.
+
+Build with ``cache_subset=False`` and use
 ``score(write_to_adata=False)`` to avoid subset/export copies. To export while
 reducing metadata duplication, use ``score(cache_subset=False,
 compact_metadata=True)``; full-length score arrays still require memory.

@@ -54,9 +54,9 @@ Further questions
 * **How robust are the results?** The :doc:`validation examples
   <tutorials_validation>` test abundance, reach, reversible dynamics,
   uncertainty and agreement with CellRank.
-* **How much memory do I need?** Start with the
-  :doc:`scalability benchmark <scalability>`
-  before attempting larger workloads.
+* **How much time and memory does scCS need?** See the
+  :doc:`scalability tutorial <tutorials/12_scalability_no_chunking>` or
+  :download:`download the measurements and figures <../tutorials/resources/scalability/1.0.3/scCS-scalability-results.zip>`.
 
 Reproducing a figure
 --------------------
