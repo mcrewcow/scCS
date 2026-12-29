@@ -52,7 +52,7 @@ Try the :doc:`pancreas example <quickstart>` or
    tutorials_practical
    tutorials_methods
    tutorials_downstream
-   scalability
+   Scalability <tutorials/12_scalability_no_chunking>
    tutorials_validation
 
 .. toctree::

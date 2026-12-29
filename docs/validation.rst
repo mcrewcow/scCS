@@ -55,15 +55,10 @@ requires :doc:`independent biological replicates <condition_inference>`.
 Computational scope
 -------------------
 
-In the :ref:`200-million-cell benchmark <benchmark-200m>`, the iterative
-solver reached a residual of :math:`9.90 \times 10^{-8}` after 11 iterations,
-below the :math:`10^{-6}` tolerance. Building and solving the synthetic
-degree-four graph took 33 min 40 s. The separate four-fate metric
-calculation took 20.88 s.
-
-These measurements describe one graph and one machine. The
-:doc:`standard notebook run <tutorials/12_scalability_no_chunking>`
-stops at one million cells, so its larger targets show ``NOT_REQUESTED``.
+:doc:`Tutorial 12 <tutorials/12_scalability_no_chunking>` measures runtime
+and peak memory from 1,000 to 100 million synthetic cells. All six graphs
+converged in 11 iterations with a residual of :math:`9.90 \times 10^{-8}`.
+The direct edges to all three anchors keep the paths short.
 
 The :doc:`executed notebooks <tutorials>` are available in the repository
 and documentation. The installed package omits notebook media.

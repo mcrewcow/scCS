@@ -16,8 +16,11 @@ Changelog
   tutorials 01 and 02. Refresh the executed examples and API reference.
 * Explain how anchors contribute to an outcome and how zero coverage
   affects signed flux.
-* Add :ref:`timings and peak memory for 200 million synthetic cells
-  <benchmark-200m>`. The Slurm example uses the active Python environment.
+* Measure runtime and peak memory from 1,000 to 100 million synthetic cells
+  in :doc:`Tutorial 12 <tutorials/12_scalability_no_chunking>`. The
+  `earlier 200-million-cell run <https://github.com/mcrewcow/scCS/tree/60624e2a18bbff90b20f60fcbedbffc1192bea48/tutorials/resources/scalability/1.0.3>`_
+  remains in the repository.
+* Use the active Python environment in the Slurm example.
 
 1.0.2 — 2026-12-28
 ------------------

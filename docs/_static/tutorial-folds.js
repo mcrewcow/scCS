@@ -5,9 +5,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const control = document.createElement("button");
   control.type = "button";
   control.className = "sccs-all-steps";
+  const custom = steps.some(step => step.hasAttribute("data-custom-label"));
   function update() {
     const allOpen = steps.every((step) => step.open);
-    control.textContent = allOpen ? "Collapse all setup and export code" : "Expand all setup and export code";
+    control.textContent = (allOpen ? "Collapse " : "Expand ") +
+      (custom ? "code blocks" : "all setup and export code");
     control.setAttribute("aria-expanded", String(allOpen));
   }
   control.addEventListener("click", () => {

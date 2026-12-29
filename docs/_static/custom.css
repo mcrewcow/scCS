@@ -54,3 +54,17 @@ details.sccs-prep .nbinput {
   cursor: pointer;
 }
 @media print { .sccs-all-steps { display: none; } }
+
+/* Keep the cell counts and timings intact when the table needs to scroll. */
+#Runtime-and-peak-memory .output_area.rendered_html {
+  min-width: 0;
+  overflow-x: auto;
+}
+#Runtime-and-peak-memory table.dataframe {
+  width: 100%;
+  table-layout: auto;
+  font-variant-numeric: tabular-nums;
+}
+#Runtime-and-peak-memory table.dataframe :is(td, th) {
+  white-space: nowrap;
+}
